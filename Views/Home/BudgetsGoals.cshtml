@@ -1,0 +1,267 @@
+@using System.Text.Json
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Budgets & Goals";
+    var initialStateJson = JsonSerializer.Serialize(Model, new JsonSerializerOptions
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    });
+}
+
+<section class="bw-page-stack" aria-label="Budgets and Smart Savings Plan">
+    <div class="bw-welcome-row">
+        <div>
+            <h1 class="bw-welcome-title">Budgets &amp; Goals</h1>
+            <p class="bw-welcome-subtitle">Set spending limits by category and manage your Smart Savings Plan.</p>
+        </div>
+        <div class="bw-welcome-actions">
+            <button type="button" class="bw-btn bw-btn-secondary" id="openAddBudgetModalBtn">
+                @await Html.PartialAsync("_Icon", "plus")
+                <span>Add Category Budget</span>
+            </button>
+            <button type="button" class="bw-btn bw-btn-primary" id="openAddGoalModalBtn">
+                @await Html.PartialAsync("_Icon", "target")
+                <span>Add Savings Goal</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Overall Monthly Spending Limit -->
+    <article class="bw-card">
+        <div class="bw-card-head">
+            <div>
+                <span class="bw-eyebrow">Overall Limit</span>
+                <h2 class="bw-card-title">Monthly Spending Limit</h2>
+            </div>
+            <span class="bw-status-badge is-success" id="bgOverallStatusBadge">Healthy</span>
+        </div>
+
+        <div class="bw-overall-budget-grid">
+            <div>
+                <div class="bw-budget-amounts-row">
+                    <div>
+                        <span class="bw-muted-sm">Spent This Month</span>
+                        <div class="bw-budget-big" id="bgOverallSpent">₱0.00</div>
+                    </div>
+                    <div class="bw-text-right">
+                        <span class="bw-muted-sm">Remaining</span>
+                        <div class="bw-budget-cap" id="bgOverallRemaining">₱0.00</div>
+                    </div>
+                </div>
+                <div class="bw-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bgOverallProgressTrack">
+                    <div class="bw-progress-fill is-success" id="bgOverallProgressFill" style="width: 0%;"></div>
+                </div>
+                <div class="bw-progress-meta">
+                    <span id="bgOverallPercentText">0% used</span>
+                    <span id="bgOverallLimitDisplay">Limit: ₱0.00</span>
+                </div>
+            </div>
+
+            <form id="bgMonthlyLimitForm" class="bw-inline-config-form" novalidate>
+                <div class="bw-form-group" style="flex: 1; margin-bottom: 0;">
+                    <label for="bgMonthlyLimitInput">Update Monthly Limit</label>
+                    <input type="number" id="bgMonthlyLimitInput" class="bw-input" min="0" step="100" required />
+                </div>
+                <button type="submit" class="bw-btn bw-btn-primary">Save Limit</button>
+            </form>
+        </div>
+    </article>
+
+    <!-- Smart Savings Plan -->
+    <article class="bw-card bw-card--beige" id="smartSavingsPlanCard">
+        <div class="bw-card-head">
+            <div>
+                <span class="bw-eyebrow">Rule-Based Allocation</span>
+                <h2 class="bw-card-title">Smart Savings Plan</h2>
+            </div>
+            <div class="bw-card-actions">
+                <span class="bw-status-badge is-slate" id="sspStatusBadge">Active</span>
+                <button type="button" class="bw-btn bw-btn-secondary bw-btn-sm" id="sspPauseToggleBtn">Pause Plan</button>
+            </div>
+        </div>
+
+        <div class="bw-overall-budget-grid">
+            <form id="sspConfigForm" class="bw-inline-config-form" style="margin-bottom: 0;" novalidate>
+                <div class="bw-form-group" style="margin-bottom: 0; min-width: 150px;">
+                    <label for="sspModeSelect">Allocation Mode</label>
+                    <select id="sspModeSelect" class="bw-input">
+                        <option value="percentage">Percentage (%)</option>
+                        <option value="fixed">Fixed Amount</option>
+                    </select>
+                </div>
+                <div class="bw-form-group" style="margin-bottom: 0; flex: 1; min-width: 140px;">
+                    <label for="sspValueInput" id="sspValueLabel">Savings Percentage (%)</label>
+                    <input type="number" id="sspValueInput" class="bw-input" min="0" step="1" required />
+                </div>
+                <button type="submit" class="bw-btn bw-btn-primary">Update Plan</button>
+            </form>
+
+            <div class="bw-grid-3">
+                <div class="bw-guidance-stat">
+                    <span class="bw-stat-label">Period Budget</span>
+                    <strong class="bw-stat-val" id="sspPeriodBaseVal">₱0.00</strong>
+                </div>
+                <div class="bw-guidance-stat">
+                    <span class="bw-stat-label">Planned Savings</span>
+                    <strong class="bw-stat-val is-positive" id="sspPlannedSavingsVal">₱0.00</strong>
+                </div>
+                <div class="bw-guidance-stat">
+                    <span class="bw-stat-label">Spendable Budget</span>
+                    <strong class="bw-stat-val" id="sspSpendableVal">₱0.00</strong>
+                </div>
+            </div>
+        </div>
+
+        <p class="bw-muted-xs" style="margin-top: 0.75rem;">
+            Planned savings reserves part of your budget before daily pacing. Actual recorded contributions are tracked separately in your goals below and are not counted as expenses or income.
+        </p>
+
+        <div class="bw-notice" id="sspUnusedSuggestionBanner" hidden style="margin-top: 0.85rem; margin-bottom: 0;">
+            <span id="sspUnusedSuggestionText"></span>
+        </div>
+    </article>
+
+    <!-- Category-Specific Budgets -->
+    <section class="bw-section-block">
+        <div class="bw-section-head">
+            <div>
+                <h2 class="bw-section-title">Category Budgets</h2>
+                <p class="bw-muted-sm">Track monthly spending caps per expense category</p>
+            </div>
+        </div>
+        <div class="bw-grid-2" id="bgCategoryBudgetsGrid"></div>
+        <div class="bw-empty-state" id="bgCategoryBudgetsEmpty" hidden>
+            <p>No category budgets set yet. Click <strong>Add Category Budget</strong> to create one.</p>
+        </div>
+    </section>
+
+    <!-- Savings Goals -->
+    <section class="bw-section-block">
+        <div class="bw-section-head">
+            <div>
+                <h2 class="bw-section-title">Savings Goals</h2>
+                <p class="bw-muted-sm">Track actual contributions, withdrawals, milestones (25%, 50%, 75%, 100%), and estimated completion</p>
+            </div>
+            <label class="bw-checkbox-label">
+                <input type="checkbox" id="bgShowArchivedGoalsToggle" />
+                <span>Show archived goals</span>
+            </label>
+        </div>
+        <div class="bw-grid-2" id="bgSavingsGoalsGrid"></div>
+        <div class="bw-empty-state" id="bgSavingsGoalsEmpty" hidden>
+            <p>No active savings goals yet. Click <strong>Add Savings Goal</strong> to start saving toward a target.</p>
+        </div>
+    </section>
+</section>
+
+<!-- Add / Edit Category Budget Modal -->
+<div class="bw-modal-backdrop" id="bgBudgetModalBackdrop" aria-hidden="true">
+    <div class="bw-modal-card bw-modal-card--sm" role="dialog" aria-modal="true" aria-labelledby="bgBudgetModalTitle">
+        <div class="bw-modal-header">
+            <h3 id="bgBudgetModalTitle">Add Category Budget</h3>
+            <button type="button" class="bw-icon-btn js-close-modal" data-modal="bgBudgetModalBackdrop" aria-label="Close modal">&times;</button>
+        </div>
+        <form id="bgBudgetForm" novalidate>
+            <input type="hidden" id="bgBudgetEditId" value="" />
+            <div class="bw-form-group">
+                <label for="bgBudgetCategorySelect">Expense Category</label>
+                <select id="bgBudgetCategorySelect" class="bw-input" required></select>
+            </div>
+            <div class="bw-form-group">
+                <label for="bgBudgetAmountInput">Monthly Limit</label>
+                <input type="number" id="bgBudgetAmountInput" class="bw-input" min="1" step="50" required placeholder="e.g. 2500" />
+                <span class="bw-field-error" id="bgBudgetAmountError" role="alert"></span>
+            </div>
+            <div class="bw-modal-footer">
+                <button type="button" class="bw-btn bw-btn-ghost js-close-modal" data-modal="bgBudgetModalBackdrop">Cancel</button>
+                <button type="submit" class="bw-btn bw-btn-primary">Save Budget</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add / Edit Savings Goal Modal -->
+<div class="bw-modal-backdrop" id="bgGoalModalBackdrop" aria-hidden="true">
+    <div class="bw-modal-card bw-modal-card--sm" role="dialog" aria-modal="true" aria-labelledby="bgGoalModalTitle">
+        <div class="bw-modal-header">
+            <h3 id="bgGoalModalTitle">Add Savings Goal</h3>
+            <button type="button" class="bw-icon-btn js-close-modal" data-modal="bgGoalModalBackdrop" aria-label="Close modal">&times;</button>
+        </div>
+        <form id="bgGoalForm" novalidate>
+            <input type="hidden" id="bgGoalEditId" value="" />
+            <div class="bw-form-group">
+                <label for="bgGoalNameInput">Goal Name</label>
+                <input type="text" id="bgGoalNameInput" class="bw-input" maxlength="80" required placeholder="e.g. Emergency Fund, Laptop Upgrade" />
+                <span class="bw-field-error" id="bgGoalNameError" role="alert"></span>
+            </div>
+            <div class="bw-form-row">
+                <div class="bw-form-group">
+                    <label for="bgGoalTargetInput">Target Amount</label>
+                    <input type="number" id="bgGoalTargetInput" class="bw-input" min="1" step="50" required />
+                    <span class="bw-field-error" id="bgGoalTargetError" role="alert"></span>
+                </div>
+                <div class="bw-form-group">
+                    <label for="bgGoalCurrentInput">Current Saved</label>
+                    <input type="number" id="bgGoalCurrentInput" class="bw-input" min="0" step="50" value="0" required />
+                </div>
+            </div>
+            <div class="bw-form-row">
+                <div class="bw-form-group">
+                    <label for="bgGoalPlannedInput">Planned Contribution / Period</label>
+                    <input type="number" id="bgGoalPlannedInput" class="bw-input" min="0" step="50" value="250" />
+                </div>
+                <div class="bw-form-group">
+                    <label for="bgGoalDateInput">Target Date (Optional)</label>
+                    <input type="date" id="bgGoalDateInput" class="bw-input" />
+                </div>
+            </div>
+            <div class="bw-form-group">
+                <label class="bw-checkbox-label">
+                    <input type="checkbox" id="bgGoalIsEmergency" />
+                    <span>Mark as Emergency Fund</span>
+                </label>
+            </div>
+            <div class="bw-modal-footer">
+                <button type="button" class="bw-btn bw-btn-ghost js-close-modal" data-modal="bgGoalModalBackdrop">Cancel</button>
+                <button type="submit" class="bw-btn bw-btn-primary">Save Goal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Record Savings Contribution / Withdrawal Modal -->
+<div class="bw-modal-backdrop" id="bgContribModalBackdrop" aria-hidden="true">
+    <div class="bw-modal-card bw-modal-card--sm" role="dialog" aria-modal="true" aria-labelledby="bgContribModalTitle">
+        <div class="bw-modal-header">
+            <div>
+                <h3 id="bgContribModalTitle">Record Savings Transfer</h3>
+                <p class="bw-muted-sm" id="bgContribGoalLabel">Savings Goal</p>
+            </div>
+            <button type="button" class="bw-icon-btn js-close-modal" data-modal="bgContribModalBackdrop" aria-label="Close modal">&times;</button>
+        </div>
+        <form id="bgContribForm" novalidate>
+            <input type="hidden" id="bgContribGoalId" value="" />
+            <input type="hidden" id="bgContribMode" value="deposit" />
+            <div class="bw-form-group">
+                <label for="bgContribAmountInput">Amount</label>
+                <input type="number" id="bgContribAmountInput" class="bw-input" min="1" step="10" required placeholder="e.g. 200" />
+                <span class="bw-field-error" id="bgContribAmountError" role="alert"></span>
+            </div>
+            <div class="bw-form-group">
+                <label for="bgContribNoteInput">Note (Optional)</label>
+                <input type="text" id="bgContribNoteInput" class="bw-input" maxlength="120" placeholder="e.g. Weekly allocation or essential withdrawal" />
+            </div>
+            <p class="bw-muted-xs" style="margin-bottom: 0.75rem;">
+                Note: BaonWise tracks your savings records locally and does not physically move bank funds.
+            </p>
+            <div class="bw-modal-footer">
+                <button type="button" class="bw-btn bw-btn-ghost js-close-modal" data-modal="bgContribModalBackdrop">Cancel</button>
+                <button type="submit" class="bw-btn bw-btn-primary" id="bgContribSubmitBtn">Confirm &amp; Record</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script id="baonwiseInitialState" type="application/json">
+@Html.Raw(initialStateJson)
+</script>

@@ -1,0 +1,21 @@
+{
+    "files.exclude": {
+        "**/bin": true,
+        "**/obj": true,
+        "**/.vs": true
+    },
+    "search.exclude": {
+        "**/bin": true,
+        "**/obj": true,
+        "**/.vs": true
+    },
+    "explorer.compactFolders": false,
+    "explorer.sortOrder": "foldersNestsFiles",
+    "explorer.fileNesting.enabled": true,
+    "explorer.fileNesting.expand": false,
+    "explorer.fileNesting.patterns": {
+        "BaonWise.sln": "BaonWise.csproj, global.json",
+        "appsettings.Example.json": "appsettings.json, appsettings.Development.json",
+        "README.md": ".gitignore"
+    }
+}

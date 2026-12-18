@@ -1,0 +1,77 @@
+@* Shared Add / Edit Transaction Modal Partial *@
+<div class="bw-modal-backdrop" id="addTxModalBackdrop" aria-hidden="true">
+    <div class="bw-modal-card" role="dialog" aria-modal="true" aria-labelledby="addTxModalTitle">
+        <div class="bw-modal-header">
+            <div>
+                <h3 id="addTxModalTitle">Add Transaction</h3>
+                <p class="bw-muted-sm" id="addTxModalSubtitle">Log a daily expense, baon, or allowance top-up.</p>
+            </div>
+            <button type="button" class="bw-icon-btn" id="closeAddTxModalBtn" aria-label="Close modal">
+                <span aria-hidden="true">×</span>
+            </button>
+        </div>
+
+        <form id="addTransactionForm" asp-controller="Home" asp-action="AddTransactionForm" method="post" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="txEditIdInput" value="" />
+
+            <div class="bw-type-toggle" role="radiogroup" aria-label="Transaction Type">
+                <label class="bw-type-option">
+                    <input type="radio" name="Type" value="expense" checked />
+                    <span class="bw-type-pill is-expense">Expense</span>
+                </label>
+                <label class="bw-type-option">
+                    <input type="radio" name="Type" value="income" />
+                    <span class="bw-type-pill is-income">Allowance / Income</span>
+                </label>
+            </div>
+
+            <div class="bw-form-group">
+                <label for="txDescriptionInput">Description</label>
+                <input type="text" id="txDescriptionInput" name="Description" class="bw-input"
+                       placeholder="e.g. Campus Lunch, Jeepney Fare, Weekly Baon" required maxlength="120" />
+                <span class="bw-field-error" id="txDescriptionError" role="alert"></span>
+            </div>
+
+            <div class="bw-form-row">
+                <div class="bw-form-group">
+                    <label for="txAmountInput">Amount (<span class="js-currency-symbol">₱</span>)</label>
+                    <div class="bw-input-prefix-wrap">
+                        <span class="bw-input-prefix js-currency-symbol">₱</span>
+                        <input type="number" id="txAmountInput" name="Amount" class="bw-input has-prefix"
+                               placeholder="0.00" min="0.01" step="0.01" required />
+                    </div>
+                    <span class="bw-field-error" id="txAmountError" role="alert"></span>
+                </div>
+
+                <div class="bw-form-group">
+                    <label for="txCategorySelect">Category</label>
+                    <select id="txCategorySelect" name="Category" class="bw-input" required></select>
+                </div>
+            </div>
+
+            <div class="bw-form-row">
+                <div class="bw-form-group">
+                    <label for="txDateInput">Date</label>
+                    <input type="date" id="txDateInput" name="Date" class="bw-input"
+                           value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                    <span class="bw-field-error" id="txDateError" role="alert"></span>
+                </div>
+
+                <div class="bw-form-group">
+                    <label for="txNotesInput">Notes (Optional)</label>
+                    <input type="text" id="txNotesInput" name="Notes" class="bw-input"
+                           placeholder="e.g. Shared with study group" maxlength="200" />
+                </div>
+            </div>
+
+            <div class="bw-modal-footer">
+                <button type="button" class="bw-btn bw-btn-ghost" id="cancelAddTxBtn">Cancel</button>
+                <button type="submit" class="bw-btn bw-btn-primary" id="submitAddTxBtn">
+                    @await Html.PartialAsync("_Icon", "plus")
+                    <span id="submitAddTxLabel">Save Transaction</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

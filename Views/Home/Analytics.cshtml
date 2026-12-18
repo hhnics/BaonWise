@@ -1,0 +1,149 @@
+@using System.Text.Json
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Analytics";
+    var initialStateJson = JsonSerializer.Serialize(Model, new JsonSerializerOptions
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    });
+}
+
+<section class="bw-page-stack" aria-label="Financial Analytics">
+    <div class="bw-welcome-row">
+        <div>
+            <h1 class="bw-welcome-title">Analytics</h1>
+            <p class="bw-welcome-subtitle">Understand your cash flow, top spending categories, and daily habits.</p>
+        </div>
+        <div class="bw-analytics-filters">
+            <label for="analyticsRangeSelect" class="sr-only">Date Range</label>
+            <select id="analyticsRangeSelect" class="bw-input">
+                <option value="this-month" selected>This Month</option>
+                <option value="last-30">Last 30 Days</option>
+                <option value="last-7">Last 7 Days</option>
+                <option value="all-time">All Recorded Data</option>
+                <option value="custom">Custom Range</option>
+            </select>
+            <div id="analyticsCustomDates" class="bw-custom-dates" hidden>
+                <input type="date" id="analyticsFromDate" class="bw-input" aria-label="From date" />
+                <input type="date" id="analyticsToDate" class="bw-input" aria-label="To date" />
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics KPIs -->
+    <div class="bw-grid-kpi">
+        <article class="bw-card bw-kpi-card">
+            <div class="bw-kpi-head">
+                <span class="bw-kpi-label">Net Cash Flow</span>
+                <span class="bw-kpi-icon-box is-blue">@await Html.PartialAsync("_Icon", "shield-check")</span>
+            </div>
+            <div class="bw-kpi-value" id="anNetCashFlow">₱0.00</div>
+            <div class="bw-kpi-foot">
+                <span class="bw-muted-sm" id="anInOutSummary">Inflow vs Outflow</span>
+            </div>
+        </article>
+
+        <article class="bw-card bw-kpi-card">
+            <div class="bw-kpi-head">
+                <span class="bw-kpi-label">Savings Rate</span>
+                <span class="bw-kpi-icon-box is-success">@await Html.PartialAsync("_Icon", "piggy-bank")</span>
+            </div>
+            <div class="bw-kpi-value" id="anSavingsRate">0%</div>
+            <div class="bw-kpi-foot">
+                <span class="bw-muted-sm" id="anSavingsNote">Share of income retained</span>
+            </div>
+        </article>
+
+        <article class="bw-card bw-kpi-card">
+            <div class="bw-kpi-head">
+                <span class="bw-kpi-label">Highest Spending Category</span>
+                <span class="bw-kpi-icon-box is-danger">@await Html.PartialAsync("_Icon", "trending-down")</span>
+            </div>
+            <div class="bw-kpi-value bw-kpi-value--text" id="anTopCategory">—</div>
+            <div class="bw-kpi-foot">
+                <span class="bw-muted-sm" id="anTopCategoryAmount">No expenses in range</span>
+            </div>
+        </article>
+
+        <article class="bw-card bw-kpi-card">
+            <div class="bw-kpi-head">
+                <span class="bw-kpi-label">Daily Spending Average</span>
+                <span class="bw-kpi-icon-box is-blue">@await Html.PartialAsync("_Icon", "calendar-range")</span>
+            </div>
+            <div class="bw-kpi-value" id="anDailyAverage">₱0.00</div>
+            <div class="bw-kpi-foot">
+                <span class="bw-muted-sm" id="anDailyAvgNote">Per day in selected period</span>
+            </div>
+        </article>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="bw-grid-charts-primary">
+        <article class="bw-card bw-chart-card">
+            <div class="bw-card-head">
+                <div>
+                    <h2 class="bw-card-title">Income vs Expenses</h2>
+                    <p class="bw-muted-sm">Comparison across recorded months in range</p>
+                </div>
+            </div>
+            <div class="bw-chart-box">
+                <canvas id="anIncomeExpenseChart"></canvas>
+                <div class="bw-empty-state bw-empty-state--chart" id="anIncomeExpenseEmpty" hidden>
+                    <p>Not enough data in this date range to compare income and expenses.</p>
+                </div>
+            </div>
+        </article>
+
+        <article class="bw-card bw-chart-card">
+            <div class="bw-card-head">
+                <div>
+                    <h2 class="bw-card-title">Spending by Category</h2>
+                    <p class="bw-muted-sm">Expense distribution for selected period</p>
+                </div>
+            </div>
+            <div class="bw-chart-box bw-chart-box--donut">
+                <canvas id="anCategoryChart"></canvas>
+                <div class="bw-empty-state bw-empty-state--chart" id="anCategoryEmpty" hidden>
+                    <p>No expense records found in this date range.</p>
+                </div>
+            </div>
+            <div class="bw-donut-legend" id="anCategoryLegend"></div>
+        </article>
+    </div>
+
+    <div class="bw-grid-2">
+        <article class="bw-card bw-chart-card">
+            <div class="bw-card-head">
+                <div>
+                    <h2 class="bw-card-title">Weekly Spending Trend</h2>
+                    <p class="bw-muted-sm">Expenses grouped by week</p>
+                </div>
+            </div>
+            <div class="bw-chart-box bw-chart-box--line">
+                <canvas id="anWeeklyTrendChart"></canvas>
+                <div class="bw-empty-state bw-empty-state--chart" id="anWeeklyTrendEmpty" hidden>
+                    <p>No weekly expense data available for this range.</p>
+                </div>
+            </div>
+        </article>
+
+        <article class="bw-card bw-chart-card">
+            <div class="bw-card-head">
+                <div>
+                    <h2 class="bw-card-title">Monthly Spending Trend</h2>
+                    <p class="bw-muted-sm">Expenses grouped by month</p>
+                </div>
+            </div>
+            <div class="bw-chart-box bw-chart-box--line">
+                <canvas id="anMonthlyTrendChart"></canvas>
+                <div class="bw-empty-state bw-empty-state--chart" id="anMonthlyTrendEmpty" hidden>
+                    <p>No monthly expense data available for this range.</p>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+
+<script id="baonwiseInitialState" type="application/json">
+@Html.Raw(initialStateJson)
+</script>

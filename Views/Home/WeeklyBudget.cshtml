@@ -1,0 +1,166 @@
+@using System.Text.Json
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Budget Plan";
+    var initialStateJson = JsonSerializer.Serialize(Model, new JsonSerializerOptions
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    });
+}
+
+<section class="bw-page-stack" aria-label="Budget Plan">
+    <div class="bw-welcome-row">
+        <div>
+            <h1 class="bw-welcome-title">Budget Plan</h1>
+            <p class="bw-welcome-subtitle">Set a weekly, monthly, or yearly budget and follow spending for that period.</p>
+            <div class="bw-week-nav" id="wbPeriodSwitch" role="tablist" aria-label="Budget period">
+                <button type="button" class="bw-btn bw-btn-primary bw-btn-sm" data-period="weekly" aria-pressed="true">Weekly</button>
+                <button type="button" class="bw-btn bw-btn-secondary bw-btn-sm" data-period="monthly" aria-pressed="false">Monthly</button>
+                <button type="button" class="bw-btn bw-btn-secondary bw-btn-sm" data-period="yearly" aria-pressed="false">Yearly</button>
+            </div>
+        </div>
+        <div class="bw-welcome-actions">
+            <button type="button" class="bw-btn bw-btn-primary" id="openAddTxModalBtn">
+                @await Html.PartialAsync("_Icon", "plus")
+                <span>Add Transaction</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Weekly KPI Summary -->
+    <div class="bw-grid-kpi">
+        <article class="bw-card bw-kpi-card bw-kpi-card--featured">
+            <div class="bw-kpi-head">
+                <span class="bw-kpi-label" id="wbAllowanceKpiLabel">Weekly Allowance</span>
+                <span class="bw-kpi-icon-box is-featured">@await Html.PartialAsync("_Icon", "wallet")</span>
+            </div>
+            <div class="bw-kpi-value" id="wbWeeklyAllowanceVal">₱0.00</div>
+            <div class="bw-kpi-foot">
+                <span class="bw-pill bw-pill-dusty" id="wbAllowancePill">Weekly Target</span>
+            </div>
+        </article>
+
+        <article class="bw-card bw-kpi-card">
+            <div class="bw-kpi-head">
+                <span class="bw-kpi-label" id="wbSpentKpiLabel">Total Weekly Expenses</span>
+                <span class="bw-kpi-icon-box is-danger">@await Html.PartialAsync("_Icon", "trending-down")</span>
+            </div>
+            <div class="bw-kpi-value is-negative" id="wbWeeklySpentVal">₱0.00</div>
+            <div class="bw-kpi-foot">
+                <span class="bw-muted-sm" id="wbWeekTxCount">0 expense(s) this week</span>
+            </div>
+        </article>
+
+        <article class="bw-card bw-kpi-card">
+            <div class="bw-kpi-head">
+                <span class="bw-kpi-label" id="wbRemainingKpiLabel">Weekly Remaining Balance</span>
+                <span class="bw-kpi-icon-box is-blue">@await Html.PartialAsync("_Icon", "coins")</span>
+            </div>
+            <div class="bw-kpi-value" id="wbWeeklyRemainingVal">₱0.00</div>
+            <div class="bw-kpi-foot">
+                <span class="bw-muted-sm" id="wbRemainingSchoolDaysText">0 school day(s) remaining</span>
+            </div>
+        </article>
+
+        <article class="bw-card bw-kpi-card">
+            <div class="bw-kpi-head">
+                <span class="bw-kpi-label" id="wbPaceKpiLabel">Daily School-Day Allowance</span>
+                <span class="bw-kpi-icon-box is-success">@await Html.PartialAsync("_Icon", "sparkles")</span>
+            </div>
+            <div class="bw-kpi-value" id="wbDailyAllowanceVal">₱0.00</div>
+            <div class="bw-kpi-foot">
+                <span class="bw-muted-sm" id="wbDailyStatusNote">Based on remaining school days</span>
+            </div>
+        </article>
+    </div>
+
+    <!-- Weekly Allowance Config & Daily Spending Guidance -->
+    <div class="bw-grid-monitoring">
+        <article class="bw-card">
+            <div class="bw-card-head">
+                <div>
+                    <span class="bw-eyebrow">Configuration</span>
+                    <h2 class="bw-card-title" id="wbConfigTitle">Weekly Allowance &amp; School Days</h2>
+                </div>
+            </div>
+            <form id="wbAllowanceForm" class="bw-inline-config-form" novalidate>
+                <div class="bw-form-group" style="flex: 1;">
+                    <label for="wbAllowanceInput" id="wbAllowanceFieldLabel">Weekly budget (<span class="js-currency-symbol">₱</span>)</label>
+                    <input type="number" id="wbAllowanceInput" class="bw-input" min="0" step="50" required />
+                </div>
+                <button type="submit" class="bw-btn bw-btn-primary" id="wbSaveBudgetBtn">Save Budget</button>
+            </form>
+            <div class="bw-form-group" id="wbSchoolDaysBlock" style="margin-bottom: 0;">
+                <label>Select Your School Days (click days below or in the calendar)</label>
+                <div class="bw-day-chips" id="wbSchoolDaysChips" role="group" aria-label="School Days">
+                    <label class="bw-day-chip"><input type="checkbox" value="1" /><span>Mon</span></label>
+                    <label class="bw-day-chip"><input type="checkbox" value="2" /><span>Tue</span></label>
+                    <label class="bw-day-chip"><input type="checkbox" value="3" /><span>Wed</span></label>
+                    <label class="bw-day-chip"><input type="checkbox" value="4" /><span>Thu</span></label>
+                    <label class="bw-day-chip"><input type="checkbox" value="5" /><span>Fri</span></label>
+                    <label class="bw-day-chip"><input type="checkbox" value="6" /><span>Sat</span></label>
+                    <label class="bw-day-chip"><input type="checkbox" value="0" /><span>Sun</span></label>
+                </div>
+            </div>
+        </article>
+
+        <article class="bw-card bw-card--beige">
+            <div class="bw-card-head">
+                <div>
+                    <span class="bw-eyebrow">Daily Spending Guidance</span>
+                    <h2 class="bw-card-title" id="wbGuidanceTitle">Weekly Pacing</h2>
+                </div>
+                <span class="bw-status-badge is-slate" id="wbGuidanceBadge">On Pace</span>
+            </div>
+            <p class="bw-guidance-copy" id="wbGuidanceCopy">Configure your weekly allowance and school days to calculate your safe daily target.</p>
+            <div class="bw-guidance-stats">
+                <div class="bw-guidance-stat">
+                    <span class="bw-stat-label" id="wbSpentStatLabel">Spent Today</span>
+                    <strong class="bw-stat-val" id="wbSpentTodayVal">₱0.00</strong>
+                </div>
+                <div class="bw-guidance-stat">
+                    <span class="bw-stat-label" id="wbDaysStatLabel">Selected School Days</span>
+                    <strong class="bw-stat-val" id="wbSelectedDaysCount">5 days</strong>
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <!-- Monday-to-Sunday Calendar -->
+    <article class="bw-card">
+        <div class="bw-card-head">
+            <div>
+                <h2 class="bw-card-title" id="wbCalendarRangeTitle">This Week</h2>
+                <p class="bw-muted-sm" id="wbCalendarNote">Toggle school days directly on the calendar to recalculate your daily baon allocation.</p>
+            </div>
+            <div class="bw-week-nav">
+                <button type="button" class="bw-btn bw-btn-secondary bw-btn-sm" id="wbPrevWeekBtn" aria-label="Previous week">
+                    @await Html.PartialAsync("_Icon", "chevron-left")
+                    <span>Prev</span>
+                </button>
+                <button type="button" class="bw-btn bw-btn-ghost bw-btn-sm" id="wbThisWeekBtn">This Week</button>
+                <button type="button" class="bw-btn bw-btn-secondary bw-btn-sm" id="wbNextWeekBtn" aria-label="Next week">
+                    <span>Next</span>
+                    @await Html.PartialAsync("_Icon", "chevron-right")
+                </button>
+            </div>
+        </div>
+
+        <div class="bw-week-grid" id="wbCalendarGrid"></div>
+    </article>
+
+    <!-- Weekly Spending Breakdown -->
+    <article class="bw-card">
+        <div class="bw-card-head">
+            <div>
+                <h2 class="bw-card-title" id="wbBreakdownTitle">Weekly Spending Breakdown</h2>
+                <p class="bw-muted-sm" id="wbBreakdownNote">Category totals for the selected week</p>
+            </div>
+        </div>
+        <div id="wbBreakdownList" class="bw-breakdown-list"></div>
+    </article>
+</section>
+
+<script id="baonwiseInitialState" type="application/json">
+@Html.Raw(initialStateJson)
+</script>

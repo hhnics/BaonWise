@@ -1,0 +1,96 @@
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Log In";
+}
+
+<div class="bw-auth-card bw-login-card-clean">
+    <div class="bw-auth-card-head">
+        <h2>Welcome back</h2>
+        <p>Sign in to open your BaonWise.</p>
+    </div>
+
+    @if (TempData["FormError"] is string formError)
+    {
+        <p class="bw-field-error">@formError</p>
+    }
+
+    <form id="bwLoginForm" class="bw-auth-form bw-login-form-clean" novalidate>
+        <div class="bw-form-group">
+            <label for="loginEmail">Email address</label>
+            <input type="email" id="loginEmail" class="bw-input" placeholder="you@university.edu.ph"
+                   autocomplete="email" required />
+            <span class="bw-field-error" id="loginEmailError"></span>
+        </div>
+
+        <div class="bw-form-group">
+            <label for="loginPassword">Password</label>
+            <div class="bw-password-container">
+                <input type="password" id="loginPassword" class="bw-input bw-password-input"
+                       placeholder="Enter your password" autocomplete="current-password" required />
+                <button type="button" class="bw-password-eye-btn js-toggle-password" data-target="loginPassword"
+                        aria-label="Show password" title="Show password" aria-pressed="false" data-visible="false">
+                    <span class="bw-eye-icon bw-eye-off" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                            <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                            <line x1="1" y1="1" x2="23" y2="23" />
+                        </svg>
+                    </span>
+                    <span class="bw-eye-icon bw-eye-open" aria-hidden="true" hidden>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                    </span>
+                </button>
+            </div>
+            <div class="bw-below-password-row">
+                <span class="bw-field-error" id="loginPasswordError"></span>
+                <button type="button" class="bw-forgot-link" id="forgotPasswordBtn">Forgot password?</button>
+            </div>
+        </div>
+
+            <!-- 1. Log In button first, centered -->
+            <div class="bw-login-submit-wrap">
+                <button type="submit" class="bw-btn bw-btn-primary bw-login-submit-btn">Log In</button>
+            </div>
+
+            <div class="bw-login-or"><span>or</span></div>
+            <div class="bw-login-submit-wrap">
+                <a class="bw-btn bw-btn-secondary bw-login-google-btn" asp-controller="Auth" asp-action="GoogleLogin">Continue with Google</a>
+            </div>
+
+            <!-- 2. Remember preference after Log In, centered -->
+            <label class="bw-checkbox-row bw-remember-centered">
+                <input type="checkbox" id="loginRememberMe" />
+                <span>Remember preference on this browser</span>
+            </label>
+
+        <!-- Reset box stays under the sign-in actions so it does not split the buttons -->
+        <div class="bw-forgot-box" id="forgotPasswordBox" hidden>
+            <p class="bw-forgot-box-title">Reset your BaonWise password</p>
+            <p class="bw-forgot-box-copy">Enter the email on your account. We'll send a link to choose a new password.</p>
+            <label class="bw-forgot-email-label" for="forgotPasswordEmail">Email address</label>
+            <input type="email" id="forgotPasswordEmail" class="bw-input" autocomplete="email" />
+            <span class="bw-field-error" id="forgotPasswordError"></span>
+            <div class="bw-forgot-success" id="forgotPasswordSuccess" hidden></div>
+            <div class="bw-forgot-box-actions">
+                <button type="button" class="bw-btn bw-btn-secondary bw-btn-sm" id="sendResetLinkBtn">Send Reset Link</button>
+                <button type="button" class="bw-btn bw-btn-ghost bw-btn-sm" id="cancelForgotBtn">Cancel</button>
+            </div>
+        </div>
+        </form>
+
+        <!-- 3. New to BaonWise + Continue to workspace, spaced out and centered -->
+        <div class="bw-auth-footer-links bw-login-footer-spaced">
+            <p class="bw-create-account-line">
+                New to BaonWise? <a asp-controller="Home" asp-action="Register">Create an Account</a>
+            </p>
+            <p class="bw-workspace-line">
+                <button type="button" class="bw-inline-link-btn" id="continueDefaultBtn">Continue to workspace (J)</button>
+            </p>
+        </div>
+    </div>

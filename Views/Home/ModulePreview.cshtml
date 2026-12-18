@@ -1,0 +1,106 @@
+@model ModulePreviewViewModel
+@{
+    ViewData["Title"] = Model.PageTitle;
+}
+
+<section class="bw-module-preview">
+    <div class="bw-welcome-row">
+        <div>
+            <h1 class="bw-welcome-title">@Model.PageTitle</h1>
+            <p class="bw-welcome-subtitle">@Model.Subtitle</p>
+        </div>
+        <div class="bw-welcome-actions">
+            <button type="button" class="bw-btn bw-btn-primary" id="openAddTxModalBtn">
+                @await Html.PartialAsync("_Icon", "plus")
+                <span>Add Transaction</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="bw-card bw-card--beige" style="margin-bottom: 1.5rem;">
+        <div class="bw-card-head" style="margin-bottom: 0.5rem;">
+            <div>
+                <span class="bw-eyebrow">BaonWise Architecture Preview</span>
+                <h2 class="bw-card-title">Phase 2 Module Scaffold Ready</h2>
+            </div>
+            <span class="bw-status-badge is-slate">Mock Data Mode</span>
+        </div>
+        <p class="bw-guidance-copy">@Model.PhaseNote</p>
+    </div>
+
+    @if (Model.BreadcrumbLabel == "Transactions")
+    {
+        <article class="bw-card bw-table-card">
+            <div class="bw-card-head">
+                <div>
+                    <h2 class="bw-card-title">All Mock Transactions (@Model.Transactions.Count)</h2>
+                    <p class="bw-muted-sm">Complete student ledger preview using the shared BaonWise design system</p>
+                </div>
+                <a asp-controller="Home" asp-action="Index" class="bw-btn bw-btn-secondary">Back to Dashboard</a>
+            </div>
+            <div class="bw-table-wrap">
+                <table class="bw-table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th class="bw-text-right">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var tx in Model.Transactions)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="bw-tx-title">@tx.Description</div>
+                                    @if (!string.IsNullOrWhiteSpace(tx.Notes))
+                                    {
+                                        <div class="bw-tx-note">@tx.Notes</div>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="bw-cat-chip">
+                                        @await Html.PartialAsync("_Icon", tx.CategoryIcon)
+                                        <span>@tx.Category</span>
+                                    </span>
+                                </td>
+                                <td class="bw-muted-sm">@tx.Date.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <span class="bw-type-badge @(tx.Type == "income" ? "is-income" : "is-expense")">
+                                        @(tx.Type == "income" ? "Income" : "Expense")
+                                    </span>
+                                </td>
+                                <td class="bw-text-right bw-tx-amount @(tx.Type == "income" ? "is-positive" : "is-negative") js-money" data-php="@(tx.Type == "income" ? tx.Amount : -tx.Amount)">
+                                    @(tx.Type == "income" ? "+" : "-")₱@tx.Amount.ToString("N2")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    }
+    else
+    {
+        <div class="bw-grid-monitoring">
+            <article class="bw-card">
+                <span class="bw-eyebrow">Weekly Snapshot</span>
+                <h3 class="bw-card-title" style="margin-top: 0.25rem;">Weekly Allowance Overview</h3>
+                <p class="bw-muted-sm" style="margin-top: 0.5rem;">
+                    Weekly Allowance: <strong class="js-money" data-php="@Model.WeeklyAllowance">₱@Model.WeeklyAllowance.ToString("N2")</strong><br />
+                    Remaining Balance: <strong class="js-money" data-php="@Model.WeeklyRemaining">₱@Model.WeeklyRemaining.ToString("N2")</strong>
+                </p>
+            </article>
+            <article class="bw-card">
+                <span class="bw-eyebrow">Monthly Cap</span>
+                <h3 class="bw-card-title" style="margin-top: 0.25rem;">Monthly Budget Status</h3>
+                <p class="bw-muted-sm" style="margin-top: 0.5rem;">
+                    Monthly Limit: <strong class="js-money" data-php="@Model.MonthlyBudgetLimit">₱@Model.MonthlyBudgetLimit.ToString("N2")</strong><br />
+                    Spent So Far: <strong class="js-money" data-php="@Model.MonthlyExpenses">₱@Model.MonthlyExpenses.ToString("N2")</strong>
+                </p>
+            </article>
+        </div>
+    }
+</section>

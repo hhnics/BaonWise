@@ -1,0 +1,87 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+    <title>@ViewData["Title"] - BaonWise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..800&family=Playfair+Display:ital,wght@0,600..800;1,600..800&display=swap"
+    rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/baonwise.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/baonwise-dark-fix.css" asp-append-version="true" />
+</head>
+
+<body class="bw-auth-body" data-page="Auth">
+    <div class="bw-auth-shell">
+        <aside class="bw-auth-brand-panel" aria-label="BaonWise Overview">
+            <div class="bw-brand-row">
+                <img src="~/images/baonwise-logo.png" asp-append-version="true" alt="BaonWise Pig Logo"
+                     class="bw-brand-logo is-frameless" />
+                <div>
+                    <div class="bw-brand-title">BaonWise</div>
+                    <p class="bw-brand-sub">Personal budgeting tracker</p>
+                </div>
+            </div>
+
+            <div class="bw-auth-hero-copy">
+                <span class="bw-auth-eyebrow">PERSONAL & STUDENT BUDGETING</span>
+                <h1 class="bw-motto-display">
+                    Make every peso <span class="bw-motto-slant">count.</span>
+                </h1>
+                <p class="bw-auth-desc">
+                    Plan your allowance or income, track daily expenses, set category limits, and build steady savings
+                    habits—without the clutter.
+                </p>
+
+                <div class="bw-mini-chart-card" aria-label="Allowance Flow Chart">
+                    <div class="bw-mini-chart-head">
+                        <span class="bw-mini-arrow is-up" title="Inflow / Allowance" aria-label="Up arrow">↑</span>
+                        <span class="bw-mini-coin" title="Peso Value" aria-label="Peso coin">₱</span>
+                        <span class="bw-mini-arrow is-down" title="Expense / Outflow" aria-label="Down arrow">↓</span>
+                    </div>
+
+                    <div class="bw-mini-bars">
+                        <span class="is-b1"></span>
+                        <span class="is-b2"></span>
+                        <span class="is-b3"></span>
+                        <span class="is-b4 is-peak"></span>
+                        <span class="is-b5"></span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="bw-auth-bottom-note">Spend wisely. Make every peso count.</p>
+        </aside>
+
+        <main class="bw-auth-main">
+            <div class="bw-auth-topbar">
+                <a asp-controller="Home" asp-action="Index" class="bw-back-home-link">
+                    @await Html.PartialAsync("_Icon", "chevron-left")
+                    <span>Back to Home</span>
+                </a>
+                <button type="button" class="bw-icon-btn" id="themeToggleBtn" aria-label="Toggle theme">
+                    @await Html.PartialAsync("_Icon", "sun")
+                </button>
+            </div>
+
+            <div class="bw-auth-center">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <div id="bwToastContainer" class="bw-toast-container" aria-live="polite"></div>
+    <script src="~/js/baonwise.js" asp-append-version="true"></script>
+    <script src="~/js/baonwise-buttons-fix.js" asp-append-version="true"></script>
+    <script src="~/js/baonwise-complete.js" asp-append-version="true"></script>
+    <script src="~/js/baonwise-final-fix.js" asp-append-version="true"></script>
+    <script src="~/js/baonwise-auth.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>

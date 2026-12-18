@@ -1,0 +1,501 @@
+@using System.Text.Json
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Home";
+    var initialStateJson = JsonSerializer.Serialize(Model, new JsonSerializerOptions
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    });
+    var todayTransactions = Model.AllTransactions
+        .Where(tx => tx.Date.Date == DateTime.Today)
+        .OrderByDescending(tx => tx.Date)
+        .ToList();
+    var todayExpenseRows = todayTransactions.Where(tx => tx.Type != "income").ToList();
+    var todayExpenses = todayExpenseRows.Sum(tx => tx.Amount);
+    var todayLimit = Model.SpendingGuidance.SafeDailyLimit;
+    var todaySpent = Model.SpendingGuidance.SpentToday;
+    var todayHasLimit = todayLimit > 0;
+    var todayPercent = todayHasLimit ? (int)Math.Round(todaySpent / todayLimit * 100m) : 0;
+    var todayRemaining = todayLimit - todaySpent;
+    var todayTone = !todayHasLimit ? "slate" : todaySpent > todayLimit ? "danger" : todayPercent >= 80 ? "warning" : "success";
+    var todayStatus = !todayHasLimit ? "No daily limit" : todaySpent > todayLimit ? "Over today" : "On pace";
+    var hasActivity = Model.AllTransactions.Count > 0;
+    var planIsSet = Model.GuaranteedSavings.Percent > 0;
+    var showDaily = hasActivity || planIsSet;
+    var spendableDayCount = Model.SchoolDays.Count;
+    var spendableToday = showDaily && spendableDayCount > 0
+        ? Math.Round(Model.WeeklyRemainingBalance / spendableDayCount, 2, MidpointRounding.AwayFromZero)
+        : 0m;
+    var isStudentDays = Model.Student.AccountType is "Student" or "Working Student";
+    var dayUnit = spendableDayCount == 1
+        ? (isStudentDays ? "school day" : "budget day")
+        : (isStudentDays ? "school days" : "budget days");
+    var shownTodayLimit = showDaily ? todayLimit : 0m;
+    var shownTodayRemaining = showDaily ? todayRemaining : 0m;
+    var shownGuidanceRemaining = showDaily ? Model.SpendingGuidance.RemainingToday : 0m;
+    var adviceTone = Model.SpendingGuidance.StatusBadge is "Over today's limit" or "Unusually high spending"
+        ? "danger"
+        : "slate";
+}
+
+<section class="bw-dashboard" aria-label="Student Financial Home">
+    <!-- Greeting & Quick Action -->
+    <div class="bw-welcome-row">
+        <div class="bw-welcome-copy">
+            <h1 class="bw-welcome-title" id="welcomeGreeting">Hi, @Model.Student.FirstName!</h1>
+            <p class="bw-welcome-subtitle">Here's how your budget is looking today.</p>
+        </div>
+        <div class="bw-welcome-actions">
+            <button type="button" class="bw-btn bw-btn-primary" id="openAddTxModalBtn">
+                @await Html.PartialAsync("_Icon", "plus")
+                <span>Add Transaction</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Row 1: Four Primary Summary Cards -->
+    <div class="bw-grid-kpi">
+        <article class="bw-card bw-kpi-card bw-kpi-card--featured">
+            <div class="bw-kpi-head">
+                <span class="bw-kpi-label">Weekly Allowance</span>
+                <span class="bw-kpi-icon-box is-featured">
+                    @await Html.PartialAsync("_Icon", "wallet")
+                </span>
+            </div>
+            <div class="bw-kpi-value js-money" data-php="@Model.WeeklyAllowance" id="kpiWeeklyAllowance">
+                @Model.Currency.Symbol@Model.WeeklyAllowance.ToString("N2")
+            </div>
+            <div class="bw-kpi-foot">
+                <span class="bw-pill bw-pill-dusty" id="kpiBudgetPeriodPill">Active Weekly Budget</span>
+            </div>
+        </article>
+
+        <article class="bw-card bw-kpi-card">
+            <div class="bw-kpi-head">
+                <span class="bw-kpi-label">Weekly Remaining Balance</span>
+                <button type="button" class="bw-kpi-icon-box is-blue bw-kpi-math-toggle" id="kpiRemainingMathBtn"
+                        aria-expanded="false" aria-controls="kpiRemainingMath" aria-label="Show how this amount is calculated"
+                        title="Show how this amount is calculated">
+                    @await Html.PartialAsync("_Icon", "coins")
+                </button>
+            </div>
+            <div class="bw-kpi-value js-money" data-php="@Model.WeeklyRemainingBalance" id="kpiWeeklyRemaining">
+                @Model.Currency.Symbol@Model.WeeklyRemainingBalance.ToString("N2")
+            </div>
+            <div class="bw-kpi-math" id="kpiRemainingMath" hidden>
+                <p class="bw-kpi-math-lead">Subtract planned savings and this week's expenses from the allowance.</p>
+                <div class="bw-kpi-math-row">
+                    <strong id="kpiRemainingMathAllowance">@Model.Currency.Symbol@Model.WeeklyAllowance.ToString("N2")</strong>
+                    <span>weekly allowance</span>
+                </div>
+                <div class="bw-kpi-math-row">
+                    <strong id="kpiRemainingMathSavings">− @Model.Currency.Symbol@Model.GuaranteedSavings.ReservedAmount.ToString("N2")</strong>
+                    <span>planned savings</span>
+                </div>
+                <div class="bw-kpi-math-row">
+                    <strong id="kpiRemainingMathSpent">− @Model.Currency.Symbol@Model.WeeklySpent.ToString("N2")</strong>
+                    <span>expenses this week</span>
+                </div>
+                <div class="bw-kpi-math-row is-total">
+                    <strong id="kpiRemainingMathTotal">= @Model.Currency.Symbol@Model.WeeklyRemainingBalance.ToString("N2")</strong>
+                    <span>left this week</span>
+                </div>
+            </div>
+            <div class="bw-kpi-foot">
+                <span class="bw-muted-sm" id="kpiDaysLeftText">@Model.DaysLeftInWeek school day(s) left this week</span>
+            </div>
+        </article>
+
+        <article class="bw-card bw-kpi-card">
+            <div class="bw-kpi-head">
+                <span class="bw-kpi-label">Spendable Today</span>
+                <button type="button" class="bw-kpi-icon-box is-success bw-kpi-math-toggle" id="kpiSpendableMathBtn"
+                        aria-expanded="false" aria-controls="kpiSpendableMath" aria-label="Show how this amount is calculated"
+                        title="Show how this amount is calculated">
+                    @await Html.PartialAsync("_Icon", "trending-up")
+                </button>
+            </div>
+            <div class="bw-kpi-value js-money" data-php="@spendableToday" id="kpiMonthlyIncome">
+                @Model.Currency.Symbol@spendableToday.ToString("N2")
+            </div>
+            <div class="bw-kpi-math" id="kpiSpendableMath" hidden>
+                <p class="bw-kpi-math-lead" id="kpiSpendableMathLead">@(showDaily ? "Split the weekly remaining evenly across the selected days." : "This stays at zero until a savings plan or an expense is saved.")</p>
+                <div id="kpiSpendableMathRows">
+                    @if (showDaily && spendableDayCount > 0)
+                    {
+                        <div class="bw-kpi-math-row">
+                            <strong id="kpiSpendableMathRemaining">@Model.Currency.Symbol@Model.WeeklyRemainingBalance.ToString("N2")</strong>
+                            <span>weekly remaining</span>
+                        </div>
+                        <div class="bw-kpi-math-row">
+                            <strong id="kpiSpendableMathDays">÷ @spendableDayCount</strong>
+                            <span id="kpiSpendableMathDayLabel">@dayUnit</span>
+                        </div>
+                    }
+                    <div class="bw-kpi-math-row is-total">
+                        <strong id="kpiSpendableMathTotal">= @Model.Currency.Symbol@spendableToday.ToString("N2")</strong>
+                        <span>spendable today</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bw-kpi-foot">
+                <span class="bw-muted-sm" id="kpiIncomeCount">@(showDaily ? $"Weekly remaining split across {spendableDayCount} school day(s)" : "No expenses yet")</span>
+            </div>
+        </article>
+
+        <article class="bw-card bw-kpi-card">
+            <div class="bw-kpi-head">
+                <span class="bw-kpi-label">Today's Expenses</span>
+                <button type="button" class="bw-kpi-icon-box is-danger bw-kpi-math-toggle" id="kpiExpensesMathBtn"
+                        aria-expanded="false" aria-controls="kpiExpensesMath" aria-label="Show how this amount is calculated"
+                        title="Show how this amount is calculated">
+                    @await Html.PartialAsync("_Icon", "trending-down")
+                </button>
+            </div>
+            <div class="bw-kpi-value is-negative js-money" data-php="@todayExpenses" id="kpiMonthlyExpenses">
+                @Model.Currency.Symbol@todayExpenses.ToString("N2")
+            </div>
+            <div class="bw-kpi-math" id="kpiExpensesMath" hidden>
+                <p class="bw-kpi-math-lead" id="kpiExpensesMathLead">@(todayExpenseRows.Count == 0 ? "No expenses are logged for today." : "Add every expense logged today. Income is not included.")</p>
+                <div id="kpiExpensesMathRows">
+                    @foreach (var tx in todayExpenseRows)
+                    {
+                        <div class="bw-kpi-math-row">
+                            <strong>@Model.Currency.Symbol@tx.Amount.ToString("N2")</strong>
+                            <span>@(string.IsNullOrWhiteSpace(tx.Description) ? "Expense" : tx.Description)</span>
+                        </div>
+                    }
+                    <div class="bw-kpi-math-row is-total">
+                        <strong id="kpiExpensesMathTotal">= @Model.Currency.Symbol@todayExpenses.ToString("N2")</strong>
+                        <span>today's expenses</span>
+                    </div>
+                </div>
+            </div>
+            <div class="bw-kpi-foot">
+                <span class="bw-muted-sm" id="kpiExpenseCount">@todayExpenseRows.Count expense log(s) today</span>
+            </div>
+        </article>
+        </div>
+
+        <!-- Row 2: Today's Spending Guidance & Monthly Budget Progress -->
+        <div class="bw-grid-monitoring">
+            <article class="bw-card bw-card--beige bw-guidance-card@(adviceTone == "danger" ? " is-alert" : "")">
+                <div class="bw-card-head">
+                    <div class="bw-guidance-title-wrap">
+                        <span class="bw-guidance-icon">
+                            @await Html.PartialAsync("_Icon", "sparkles")
+                        </span>
+                        <div>
+                            <span class="bw-eyebrow">Today's Spending Guidance</span>
+                            <h2 class="bw-card-title" id="guidanceHeadline">Financial Advice</h2>
+                        </div>
+                    </div>
+                    <span class="bw-status-badge is-@adviceTone"
+                          id="guidanceStatusBadge">@Model.SpendingGuidance.StatusBadge</span>
+                </div>
+                <p class="bw-guidance-copy" id="guidanceTipText">@(showDaily ? Model.SpendingGuidance.TipMessage : "Your weekly allowance is saved. Spendable today stays at zero until you set a savings plan or log an expense.")</p>
+                <div class="bw-guidance-stats">
+                    <div class="bw-guidance-stat">
+                        <span class="bw-stat-label" id="guidanceRemainingLabel">@(Model.SpendingGuidance.RemainingToday < 0 ? "Overspent Today" : "Remaining Today")</span>
+                        <strong class="bw-stat-val js-money@(shownGuidanceRemaining < 0 ? " is-negative" : "")" data-php="@shownGuidanceRemaining"
+                                id="guidanceRemainingToday">
+                            @Model.Currency.Symbol@Math.Abs(shownGuidanceRemaining).ToString("N2")
+                        </strong>
+                    </div>
+                </div>
+            </article>
+
+            <article class="bw-card bw-budget-limit-card">
+                <div class="bw-card-head">
+                    <div>
+                        <span class="bw-eyebrow">Today's Spending</span>
+                        <h2 class="bw-card-title">Today's Budget</h2>
+                    </div>
+                    <span class="bw-status-badge is-@todayTone" id="budgetLimitStatusBadge">
+                        @todayStatus
+                    </span>
+                </div>
+
+                <div class="bw-budget-amounts-row">
+                    <div>
+                        <span class="bw-muted-sm">Spent Today</span>
+                        <div class="bw-budget-big js-money" data-php="@todaySpent"
+                             id="budgetLimitSpent">
+                            @Model.Currency.Symbol@todaySpent.ToString("N2")
+                        </div>
+                    </div>
+                    <div class="bw-text-right">
+                        <span class="bw-muted-sm">Today's Limit</span>
+                        <div class="bw-budget-cap js-money" data-php="@shownTodayLimit"
+                             id="budgetLimitCap">
+                            @Model.Currency.Symbol@shownTodayLimit.ToString("N2")
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bw-progress-track" role="progressbar" aria-valuenow="@Math.Min(100, todayPercent)"
+                     aria-valuemin="0" aria-valuemax="100">
+                    <div class="bw-progress-fill is-@todayTone" id="budgetLimitProgressFill"
+                         style="width: @Math.Min(100, todayPercent)%;"></div>
+                </div>
+
+                <div class="bw-progress-meta">
+                    <span id="budgetLimitPercentText">@(!showDaily || !todayHasLimit ? "No daily limit set" : $"{todayPercent}% of today's limit used")</span>
+                    <span id="budgetLimitRemainingText" class="js-money-label"
+                          data-php="@shownTodayRemaining">
+                        @if (!showDaily)
+                        {
+                            @:No expenses yet
+                        }
+                        else if (!todayHasLimit)
+                        {
+                            @:Set a weekly budget to get a daily limit
+                        }
+                        else if (shownTodayRemaining >= 0)
+                        {
+                            @:Remaining: @Model.Currency.Symbol@shownTodayRemaining.ToString("N2")
+                        }
+                        else
+                        {
+                            @:Over by: @Model.Currency.Symbol@Math.Abs(shownTodayRemaining).ToString("N2")
+                        }
+                    </span>
+                </div>
+            </article>
+        </div>
+
+        <!-- Row 3: Recent 5 Transactions (Clean above-the-fold view) -->
+        <article class="bw-card bw-table-card">
+            <div class="bw-card-head">
+                <div>
+                    <h2 class="bw-card-title">Today's Transactions</h2>
+                    <p class="bw-muted-sm">Allowance and expenses logged today</p>
+                </div>
+                <a asp-controller="Home" asp-action="Transactions" class="bw-btn bw-btn-secondary"
+                   id="viewAllTransactionsBtn">
+                    <span>View All Transactions</span>
+                    @await Html.PartialAsync("_Icon", "chevron-right")
+                </a>
+            </div>
+
+            <div class="bw-table-wrap" id="recentTransactionsTableWrap" @(todayTransactions.Count == 0 ? "hidden" : "")>
+                <table class="bw-table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th class="bw-text-right">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentTransactionsTbody">
+                        @foreach (var tx in todayTransactions)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="bw-tx-title">@tx.Description</div>
+                                    @if (!string.IsNullOrWhiteSpace(tx.Notes))
+                                    {
+                                        <div class="bw-tx-note">@tx.Notes</div>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="bw-cat-chip">
+                                        @await Html.PartialAsync("_Icon", tx.CategoryIcon)
+                                        <span>@tx.Category</span>
+                                    </span>
+                                </td>
+                                <td class="bw-muted-sm">@tx.Date.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <span class="bw-type-badge @(tx.Type == "income" ? "is-income" : "is-expense")">
+                                        @(tx.Type == "income" ? "Income" : "Expense")
+                                    </span>
+                                </td>
+                                <td class="bw-text-right bw-tx-amount @(tx.Type == "income" ? "is-positive" : "is-negative") js-money"
+                                    data-php="@(tx.Type == "income" ? tx.Amount : -tx.Amount)">
+                                    @(tx.Type == "income" ? "+" : "-")@Model.Currency.Symbol@tx.Amount.ToString("N2")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="bw-empty-state" id="recentTransactionsEmpty" @(todayTransactions.Count == 0 ? "" : "hidden")>
+                <p>No transactions logged today. Click <strong>Add Transaction</strong> to record one.</p>
+            </div>
+        </article>
+
+        <!-- Optional Expandable Charts & Insights (collapsed on initial load to keep Home calm) -->
+        <div class="bw-insights-toggle-bar">
+            <div>
+                <strong>Charts &amp; Detailed Insights</strong>
+                <p class="bw-muted-xs">View daily advice, savings overview, monthly charts, and net cash flow when needed.
+                </p>
+            </div>
+            <button type="button" class="bw-btn bw-btn-secondary bw-btn-sm" id="toggleHomeInsightsBtn" aria-expanded="false"
+                    aria-controls="homeInsightsPanel">
+                @await Html.PartialAsync("_Icon", "bar-chart-3")
+                <span id="toggleHomeInsightsLabel">Show Charts &amp; Insights</span>
+            </button>
+        </div>
+
+        <div class="bw-insights-stack" id="homeInsightsPanel" hidden>
+            <!-- Compact Daily Advice & Optional Smart Savings Summary -->
+            <article class="bw-card bw-advice-strip" id="dailyAdviceCard" aria-label="Daily Advice">
+                <div class="bw-advice-icon" aria-hidden="true">
+                    @await Html.PartialAsync("_Icon", "piggy-bank")
+                </div>
+                <div class="bw-advice-body">
+                    <div class="bw-advice-head">
+                        <span class="bw-eyebrow" style="margin-bottom: 0;">Daily Advice</span>
+                        <span class="bw-pill bw-pill-soft" id="dailyAdviceTag">Smart Habit</span>
+                    </div>
+                    <p class="bw-advice-text" id="dailyAdviceText">Review your upcoming expenses before making optional
+                        purchases.</p>
+                    </div>
+                </article>
+
+                <article class="bw-card bw-savings-home-strip" id="homeSavingsPlanCard" aria-label="Smart Savings Summary">
+                    <div class="bw-card-head" style="margin-bottom: 0.65rem;">
+                        <div>
+                            <span class="bw-eyebrow">Smart Savings Plan</span>
+                            <h2 class="bw-card-title" id="homeSavingsPlanTitle">Savings Allocation Overview</h2>
+                        </div>
+                        <a asp-controller="Home" asp-action="BudgetsGoals" class="bw-btn bw-btn-secondary bw-btn-sm">Manage
+                            Goals</a>
+                        </div>
+                        <div class="bw-grid-3">
+                            <div class="bw-netflow-row">
+                                <span>Planned Savings</span>
+                                <strong id="homePlannedSavingsVal">₱0.00</strong>
+                            </div>
+                            <div class="bw-netflow-row">
+                                <span>Spendable Budget</span>
+                                <strong id="homeSpendableBudgetVal">₱0.00</strong>
+                            </div>
+                            <div class="bw-netflow-row">
+                                <span>Total Saved in Goals</span>
+                                <strong class="is-positive" id="homeTotalSavedVal">₱0.00</strong>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Financial Charts (65% / 35% Split) -->
+                    <div class="bw-grid-charts-primary">
+                        <article class="bw-card bw-chart-card">
+                            <div class="bw-card-head">
+                                <div>
+                                    <h2 class="bw-card-title">Income vs Expenses</h2>
+                                    <p class="bw-muted-sm">Monthly allowance inflows compared against total expenses</p>
+                                </div>
+                                <span class="bw-pill bw-pill-soft" id="cashFlowRangePill">Recorded Months</span>
+                            </div>
+                            <div class="bw-chart-box" id="incomeExpenseChartBox">
+                                <canvas id="incomeExpenseBarChart"></canvas>
+                                <div class="bw-empty-state bw-empty-state--chart" id="incomeExpenseEmpty" hidden>
+                                    <p>No income or expense records yet. Add a transaction to see your monthly comparison.</p>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="bw-card bw-chart-card">
+                            <div class="bw-card-head">
+                                <div>
+                                    <h2 class="bw-card-title">Expense Breakdown</h2>
+                                    <p class="bw-muted-sm">Where your monthly baon goes</p>
+                                </div>
+                            </div>
+                            <div class="bw-chart-box bw-chart-box--donut" id="expenseDonutBox">
+                                <canvas id="expenseBreakdownDonutChart"></canvas>
+                                <div class="bw-empty-state bw-empty-state--chart" id="expenseDonutEmpty" hidden>
+                                    <p>No expenses logged this month yet.</p>
+                                </div>
+                            </div>
+                            <div class="bw-donut-legend" id="expenseBreakdownLegend">
+                                @foreach (var slice in Model.ExpenseBreakdown)
+                                {
+                                    <div class="bw-legend-row">
+                                        <span class="bw-legend-label">
+                                            <span class="bw-legend-dot" style="background-color: @slice.ColorHex;"></span>
+                                            <span>@slice.Category</span>
+                                        </span>
+                                        <span class="bw-legend-val">
+                                            <strong class="js-money"
+                                                    data-php="@slice.Amount">@Model.Currency.Symbol@slice.Amount.ToString("N0")</strong>
+                                            <span class="bw-muted-xs">(@slice.Percentage%)</span>
+                                        </span>
+                                    </div>
+                                }
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Monthly Net Cash Flow & Daily Spending Trend -->
+                    <div class="bw-grid-secondary">
+                        <article class="bw-card bw-netflow-card">
+                            <div class="bw-card-head">
+                                <div>
+                                    <span class="bw-eyebrow">Cash Flow Health</span>
+                                    <h2 class="bw-card-title">Monthly Net Cash Flow</h2>
+                                </div>
+                                <span class="bw-kpi-icon-box is-blue">
+                                    @await Html.PartialAsync("_Icon", "shield-check")
+                                </span>
+                            </div>
+
+                            <div class="bw-netflow-hero">
+                                <span
+                                    class="bw-netflow-amount js-money @(Model.NetCashFlow.NetAmount >= 0 ? "is-positive" : "is-negative")"
+                                    data-php="@Model.NetCashFlow.NetAmount" id="netCashFlowAmount">
+                                    @(Model.NetCashFlow.NetAmount >= 0 ? "+" :
+                      "-")@Model.Currency.Symbol@Math.Abs(Model.NetCashFlow.NetAmount).ToString("N2")
+                                </span>
+                                <span class="bw-status-badge is-success" id="netCashFlowBadge">@Model.NetCashFlow.HealthLabel</span>
+                            </div>
+
+                            <div class="bw-netflow-metrics">
+                                <div class="bw-netflow-row">
+                                    <span>Total Monthly Inflow</span>
+                                    <strong class="is-positive js-money" data-php="@Model.NetCashFlow.TotalInflow"
+                                            id="netCashFlowInflow">
+                                        @Model.Currency.Symbol@Model.NetCashFlow.TotalInflow.ToString("N2")
+                                    </strong>
+                                </div>
+                                <div class="bw-netflow-row">
+                                    <span>Total Monthly Outflow</span>
+                                    <strong class="is-negative js-money" data-php="@Model.NetCashFlow.TotalOutflow"
+                                            id="netCashFlowOutflow">
+                                        @Model.Currency.Symbol@Model.NetCashFlow.TotalOutflow.ToString("N2")
+                                    </strong>
+                                </div>
+                                <div class="bw-netflow-row">
+                                    <span>Savings Rate</span>
+                                    <strong id="netCashFlowSavingsRate">@Model.NetCashFlow.SavingsRatePercent%</strong>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="bw-card bw-chart-card">
+                            <div class="bw-card-head">
+                                <div>
+                                    <h2 class="bw-card-title">Daily Spending Trend</h2>
+                                    <p class="bw-muted-sm">7-day expense pace across recent days</p>
+                                </div>
+                                <span class="bw-pill bw-pill-soft">Last 7 Days</span>
+                            </div>
+                            <div class="bw-chart-box bw-chart-box--line" id="dailyTrendBox">
+                                <canvas id="dailyTrajectoryLineChart"></canvas>
+                                <div class="bw-empty-state bw-empty-state--chart" id="dailyTrendEmpty" hidden>
+                                    <p>No daily expenses recorded in the last 7 days.</p>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+<script id="baonwiseInitialState" type="application/json">
+@Html.Raw(initialStateJson)
+</script>
+

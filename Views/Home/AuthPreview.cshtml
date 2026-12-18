@@ -1,0 +1,59 @@
+@model ModulePreviewViewModel
+@{
+    ViewData["Title"] = Model.PageTitle;
+    var isRegister = Model.BreadcrumbLabel == "Register";
+}
+
+<section class="bw-auth-preview-wrap">
+    <div class="bw-card bw-auth-preview-card">
+        <div class="bw-card-head">
+            <div>
+                <span class="bw-eyebrow">BaonWise Student Account</span>
+                <h1 class="bw-card-title">@Model.PageTitle</h1>
+                <p class="bw-muted-sm">@Model.Subtitle</p>
+            </div>
+            <span class="bw-status-badge is-slate">Mock Auth UI</span>
+        </div>
+
+        <form class="bw-auth-mock-form" onsubmit="event.preventDefault(); window.BaonWise?.showToast('Mock authentication preview — redirecting to Dashboard...', 'success'); setTimeout(() => window.location.href='/', 900);">
+            @if (isRegister)
+            {
+                <div class="bw-form-group">
+                    <label for="authFullName">Student Full Name</label>
+                    <input type="text" id="authFullName" class="bw-input" value="Jamila" required />
+                </div>
+            }
+
+            <div class="bw-form-group">
+                <label for="authEmail">Student Email</label>
+                <input type="email" id="authEmail" class="bw-input" value="jamila@student.edu.ph" required />
+            </div>
+
+            <div class="bw-form-group">
+                <label for="authPassword">Password</label>
+                <input type="password" id="authPassword" class="bw-input" value="••••••••••" required />
+            </div>
+
+            @if (isRegister)
+            {
+                <div class="bw-form-group">
+                    <label for="authWeeklyAllowance">Weekly Allowance (₱)</label>
+                    <input type="number" id="authWeeklyAllowance" class="bw-input" value="2500" min="100" required />
+                </div>
+            }
+
+            <div class="bw-modal-footer" style="margin-top: 1.25rem;">
+                @if (isRegister)
+                {
+                    <a asp-controller="Home" asp-action="Login" class="bw-btn bw-btn-ghost">Already have an account?</a>
+                    <button type="submit" class="bw-btn bw-btn-primary">Create Student Account</button>
+                }
+                else
+                {
+                    <a asp-controller="Home" asp-action="Register" class="bw-btn bw-btn-ghost">Create an Account</a>
+                    <button type="submit" class="bw-btn bw-btn-primary">Log In</button>
+                }
+            </div>
+        </form>
+    </div>
+</section>

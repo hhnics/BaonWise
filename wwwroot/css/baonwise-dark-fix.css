@@ -1,0 +1,143 @@
+html[data-bw-mode="dark"] .bw-auth-main,
+body.bw-force-dark .bw-auth-main {
+    background-color: #12171e;
+    color: #f4f1ea;
+}
+
+html[data-bw-mode="dark"] .bw-auth-card,
+body.bw-force-dark .bw-auth-card {
+    background-color: #1b222c;
+    color: #f4f1ea;
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+html[data-bw-mode="light"] .bw-auth-main,
+body.bw-force-light .bw-auth-main {
+    background-color: #f6f4ef;
+    color: #1e293b;
+}
+
+html[data-bw-mode="light"] .bw-auth-card,
+body.bw-force-light .bw-auth-card {
+    background-color: #ffffff;
+    color: #1e293b;
+}
+
+/* Hide standalone "Or" and any hidden cleanup elements */
+.bw-auth-or,
+.bw-or-divider,
+.bw-hidden-cleanup {
+    display: none !important;
+}
+
+/* Brown highlight & underline hover on "Create an Account" */
+.bw-auth-card a,
+.bw-auth-footer a,
+.bw-create-account-link,
+a[href*="Register"] {
+    position: relative;
+    color: #6f472b !important;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.bw-auth-card a::after,
+.bw-auth-footer a::after,
+.bw-create-account-link::after,
+a[href*="Register"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 0;
+    height: 2px;
+    background-color: #6f472b;
+    transition: width 0.2s ease;
+}
+
+.bw-auth-card a:hover,
+.bw-auth-card a:focus-visible,
+a[href*="Register"]:hover {
+    color: #4d2f1a !important;
+}
+
+.bw-auth-card a:hover::after,
+.bw-auth-card a:focus-visible::after,
+a[href*="Register"]:hover::after {
+    width: 100%;
+}
+
+/* Subtle semibold/bold on top 4 KPI titles */
+.bw-kpi-title,
+.bw-stat-title,
+.bw-metric-label {
+    font-weight: 600;
+}
+
+/* Justified description below "Make every peso count." */
+.bw-auth-desc {
+    text-align: justify;
+    text-justify: inter-word;
+}
+
+/* Notification filter tabs hover & active highlight */
+#notifFilterTabs .bw-notif-tab {
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+#notifFilterTabs .bw-notif-tab:hover,
+#notifFilterTabs .bw-notif-tab:focus-visible {
+    background-color: rgba(184, 107, 82, 0.16);
+    color: #0f172a;
+}
+
+html[data-bw-mode="dark"] #notifFilterTabs .bw-notif-tab:hover,
+body.bw-force-dark #notifFilterTabs .bw-notif-tab:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #f8fafc;
+}
+
+#notifFilterTabs .bw-notif-tab.is-active,
+#notifFilterTabs .bw-notif-tab[aria-selected="true"] {
+    background-color: #C97B63;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* Swap Sun / Moon icon based on active theme */
+html[data-bw-mode="dark"] #themeToggleBtn .bw-theme-icon-sun,
+body.bw-force-dark #themeToggleBtn .bw-theme-icon-sun {
+    display: none;
+}
+
+html[data-bw-mode="dark"] #themeToggleBtn .bw-theme-icon-moon,
+body.bw-force-dark #themeToggleBtn .bw-theme-icon-moon {
+    display: inline-flex;
+}
+
+html[data-bw-mode="light"] #themeToggleBtn .bw-theme-icon-moon,
+body.bw-force-light #themeToggleBtn .bw-theme-icon-moon {
+    display: none;
+}
+
+html[data-bw-mode="light"] #themeToggleBtn .bw-theme-icon-sun,
+body.bw-force-light #themeToggleBtn .bw-theme-icon-sun {
+    display: inline-flex;
+}
+
+/* Compact graph container in Analytics */
+.bw-compact-chart-box {
+    position: relative;
+    height: 180px;
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* Keep custom toggle switches styled by baonwise.css */
+input[type="checkbox"].bw-switch-input,
+.bw-switch input[type="checkbox"] {
+    background-color: transparent;
+}

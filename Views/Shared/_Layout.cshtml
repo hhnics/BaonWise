@@ -1,0 +1,256 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var activeNav = ViewData["ActiveNav"]?.ToString() ?? "Home";
+    var breadcrumb = ViewData["Breadcrumb"]?.ToString() ?? "Home";
+    var pageTitle = ViewData["Title"]?.ToString() ?? breadcrumb;
+    var signedInName = User.Identity?.IsAuthenticated == true ? (User.Identity.Name ?? "J") : "J";
+    var shortName = signedInName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "J";
+    var initials = shortName.Length >= 2 ? shortName[..2].ToUpperInvariant() : shortName.ToUpperInvariant();
+}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+    <title>@pageTitle — BaonWise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap"
+    rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/baonwise.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/baonwise-dark-fix.css" asp-append-version="true" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+
+<body data-page="@activeNav">
+    <div class="bw-app-shell">
+        <div class="bw-sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <aside class="bw-sidebar" id="appSidebar" aria-label="Primary Navigation">
+            <div class="bw-sidebar-top">
+                <a class="bw-brand bw-brand-row" asp-controller="Home" asp-action="Index" aria-label="BaonWise Home">
+                    <img src="~/images/baonwise-logo.png" asp-append-version="true" alt="BaonWise Pig Logo"
+                         class="bw-brand-logo is-frameless" />
+                    <div class="bw-brand-text">
+                        <span class="bw-brand-name">BaonWise</span>
+                        <span class="bw-brand-tagline">Personal budgeting tracker</span>
+                    </div>
+                </a>
+
+                <nav class="bw-nav">
+                    <a class="bw-nav-link @(activeNav == "Home" ? "is-active" : "")" asp-controller="Home"
+                       asp-action="Index">
+                        @await Html.PartialAsync("_Icon", "layout-dashboard")
+                        <span>Home</span>
+                    </a>
+                    <a class="bw-nav-link @(activeNav == "WeeklyBudget" ? "is-active" : "")" asp-controller="Home"
+                       asp-action="WeeklyBudget">
+                        @await Html.PartialAsync("_Icon", "calendar-range")
+                        <span>Budget Plan</span>
+                    </a>
+                    <a class="bw-nav-link @(activeNav == "Transactions" ? "is-active" : "")" asp-controller="Home"
+                       asp-action="Transactions">
+                        @await Html.PartialAsync("_Icon", "arrow-left-right")
+                        <span>Transactions</span>
+                    </a>
+                    <a class="bw-nav-link @(activeNav == "BudgetsGoals" ? "is-active" : "")" asp-controller="Home"
+                       asp-action="BudgetsGoals">
+                        @await Html.PartialAsync("_Icon", "target")
+                        <span>Budgets & Goals</span>
+                    </a>
+                    <a class="bw-nav-link @(activeNav == "Analytics" ? "is-active" : "")" asp-controller="Home"
+                       asp-action="Analytics">
+                        @await Html.PartialAsync("_Icon", "bar-chart-3")
+                        <span>Analytics</span>
+                    </a>
+                    <a class="bw-nav-link @(activeNav == "Settings" ? "is-active" : "")" asp-controller="Home"
+                       asp-action="Settings">
+                        @await Html.PartialAsync("_Icon", "settings")
+                        <span>Settings</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="bw-sidebar-footer">
+                <a asp-controller="Home" asp-action="Settings" class="bw-student-card" title="Manage student profile">
+                    <div class="bw-avatar js-student-avatar">@initials</div>
+                    <div class="bw-student-meta">
+                        <div class="bw-student-name js-student-name">@shortName</div>
+                        <div class="bw-student-course js-student-program">Student</div>
+                    </div>
+                </a>
+                <div class="bw-auth-quicklinks">
+                    <a asp-controller="Home" asp-action="Login" class="bw-sidebar-sublink">
+                        @await Html.PartialAsync("_Icon", "log-in")
+                        <span>Log In</span>
+                    </a>
+                    <span class="bw-dot-sep" aria-hidden="true">•</span>
+                    <a asp-controller="Home" asp-action="Register" class="bw-sidebar-sublink">
+                        <span>Create Profile</span>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <div class="bw-main-wrapper">
+            <header class="bw-topbar">
+                <div class="bw-topbar-left">
+                    <button type="button" class="bw-mobile-menu-btn" id="mobileMenuToggleBtn"
+                            aria-label="Open navigation menu" aria-expanded="false">
+                        @await Html.PartialAsync("_Icon", "menu")
+                    </button>
+                    <nav class="bw-breadcrumb" aria-label="Breadcrumb">
+                        <a asp-controller="Home" asp-action="Index" class="bw-breadcrumb-root">BaonWise</a>
+                        <span class="bw-breadcrumb-sep" aria-hidden="true">
+                            @await Html.PartialAsync("_Icon", "chevron-right")
+                        </span>
+                        <span class="bw-breadcrumb-current">@breadcrumb</span>
+                    </nav>
+                </div>
+
+                <div class="bw-topbar-right">
+                    <div class="bw-currency-control">
+                        <label for="globalCurrencySelect" class="sr-only">Display Currency</label>
+                        <select id="globalCurrencySelect" class="bw-select-pill" aria-label="Select Display Currency">
+                            <option value="PHP">PHP (₱)</option>
+                            <option value="USD">USD ($)</option>
+                            <option value="EUR">EUR (€)</option>
+                            <option value="GBP">GBP (£)</option>
+                            <option value="JPY">JPY (¥)</option>
+                            <option value="CAD">CAD (C$)</option>
+                            <option value="AUD">AUD (A$)</option>
+                        </select>
+                    </div>
+
+                    <button type="button" class="bw-icon-circle-btn" id="themeToggleBtn"
+                            aria-label="Toggle light or dark mode" title="Toggle theme">
+                        <span class="bw-theme-icon-sun">
+                            @await Html.PartialAsync("_Icon", "sun")
+                        </span>
+                        <span class="bw-theme-icon-moon">
+                            @await Html.PartialAsync("_Icon", "moon")
+                        </span>
+                    </button>
+
+                    <!-- Notification Bell Dropdown -->
+                    <div class="bw-dropdown-wrap" id="notificationDropdownWrap">
+                        <button type="button" class="bw-icon-circle-btn bw-notif-btn" id="notificationBellBtn"
+                                aria-label="Notifications" aria-haspopup="true" aria-expanded="false">
+                            @await Html.PartialAsync("_Icon", "bell")
+                            <span class="bw-notif-badge" id="notifUnreadBadge" hidden>0</span>
+                        </button>
+                        <div class="bw-dropdown-panel bw-notif-panel" id="notificationDropdownPanel" role="region"
+                             aria-label="Notifications" hidden>
+                            <div class="bw-dropdown-head">
+                                <div>
+                                    <strong>Notifications</strong>
+                                    <span class="bw-muted-xs" id="notifCountText">0 unread</span>
+                                </div>
+                                <button type="button" class="bw-link-btn" id="markAllNotifsReadBtn">Mark all
+                                    read</button>
+                            </div>
+                            <div class="bw-notif-filters" id="notifFilterTabs" role="tablist"
+                                 aria-label="Filter notifications">
+                                <button type="button" class="bw-notif-tab is-active" data-filter="all" role="tab"
+                                        aria-selected="true">All</button>
+                                <button type="button" class="bw-notif-tab" data-filter="unread"
+                                        role="tab">Unread</button>
+                                <button type="button" class="bw-notif-tab" data-filter="budget"
+                                        role="tab">Budget</button>
+                                <button type="button" class="bw-notif-tab" data-filter="savings"
+                                        role="tab">Savings</button>
+                                <button type="button" class="bw-notif-tab" data-filter="reminders"
+                                        role="tab">Reminders</button>
+                                <button type="button" class="bw-notif-tab" data-filter="account"
+                                        role="tab">Account</button>
+                            </div>
+                            <div class="bw-notif-list" id="notificationList"></div>
+                        </div>
+                    </div>
+
+                    <!-- Student Account Menu -->
+                    <div class="bw-dropdown-wrap" id="accountDropdownWrap">
+                        <button type="button" class="bw-profile-pill" id="accountMenuBtn"
+                                aria-label="Student account menu" aria-haspopup="true" aria-expanded="false">
+                            <span class="bw-profile-avatar js-student-avatar">@initials</span>
+                            <span class="bw-profile-info">
+                                <span class="bw-profile-name js-student-name">@shortName</span>
+                                <span class="bw-profile-role js-student-role">Student</span>
+                            </span>
+                            <span class="bw-profile-chevron" aria-hidden="true">
+                                @await Html.PartialAsync("_Icon", "chevron-down")
+                            </span>
+                        </button>
+                        <div class="bw-dropdown-panel bw-account-panel" id="accountDropdownPanel" role="menu" hidden>
+                            <div class="bw-account-summary">
+                                <div class="bw-avatar js-student-avatar">@initials</div>
+                                <div class="bw-account-summary-text">
+                                    <strong class="js-student-name">@shortName</strong>
+                                    <span class="bw-muted-xs js-student-program">Student</span>
+                                </div>
+                            </div>
+                            <div class="bw-dropdown-divider"></div>
+                            <a asp-controller="Home" asp-action="Settings" class="bw-dropdown-item" role="menuitem">
+                                @await Html.PartialAsync("_Icon", "user")
+                                <span>Profile & Settings</span>
+                            </a>
+                            <a asp-controller="Home" asp-action="Login" class="bw-dropdown-item" role="menuitem">
+                                @await Html.PartialAsync("_Icon", "log-in")
+                                <span>Switch / Log In</span>
+                            </a>
+                            <form asp-controller="Auth" asp-action="Logout" method="post" style="display:contents">
+                                <button type="submit" class="bw-dropdown-item is-danger" id="topbarLogoutBtn"
+                                        role="menuitem">
+                                    @await Html.PartialAsync("_Icon", "log-out")
+                                    <span>Log Out</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="bw-content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    @await Html.PartialAsync("_AddTransactionModal")
+
+    <!-- Shared Confirmation Modal -->
+    <div class="bw-modal-backdrop" id="bwConfirmModalBackdrop" aria-hidden="true" hidden>
+        <div class="bw-modal-card bw-modal-card--sm" role="dialog" aria-modal="true" aria-labelledby="bwConfirmTitle">
+            <div class="bw-modal-header">
+                <div class="bw-confirm-title-wrap">
+                    <span class="bw-confirm-icon" aria-hidden="true">
+                        @await Html.PartialAsync("_Icon", "alert-triangle")
+                    </span>
+                    <h3 id="bwConfirmTitle">Confirm Action</h3>
+                </div>
+                <button type="button" class="bw-icon-btn" id="bwConfirmCloseBtn" aria-label="Close confirmation dialog">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <p class="bw-muted-sm" id="bwConfirmMessage">Are you sure you want to continue?</p>
+            <div class="bw-modal-footer">
+                <button type="button" class="bw-btn bw-btn-ghost" id="bwConfirmCancelBtn">Cancel</button>
+                <button type="button" class="bw-btn bw-btn-danger" id="bwConfirmOkBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="bwToastContainer" class="bw-toast-container" aria-live="polite"></div>
+
+    <script src="~/js/baonwise.js" asp-append-version="true"></script>
+    <script src="~/js/baonwise-buttons-fix.js" asp-append-version="true"></script>
+    <script src="~/js/baonwise-complete.js" asp-append-version="true"></script>
+    <script src="~/js/baonwise-final-fix.js" asp-append-version="true"></script>
+    <script src="~/js/baonwise-push.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>

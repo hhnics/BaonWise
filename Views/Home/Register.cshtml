@@ -1,0 +1,234 @@
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Create Account";
+}
+
+<div class="bw-auth-card" id="registerAccountCard">
+    <div class="bw-auth-card-head">
+        <h2 class="bw-auth-title">Create your account</h2>
+        <p class="bw-muted-sm">Set up a personalized BaonWise workspace for your budget and goals.</p>
+    </div>
+
+    <!-- Step 1: Account Credentials -->
+    <form id="bwRegisterForm" class="bw-auth-form" novalidate>
+        <div class="bw-form-row">
+            <div class="bw-form-group">
+                <label for="regFirstName">First name</label>
+                <input type="text" id="regFirstName" class="bw-input" placeholder="First name" autocomplete="given-name" required maxlength="50" />
+                <span class="bw-field-error" id="regFirstNameError" role="alert"></span>
+            </div>
+
+            <div class="bw-form-group">
+                <label for="regLastName">Last name</label>
+                <input type="text" id="regLastName" class="bw-input" placeholder="Last name" autocomplete="family-name" required maxlength="50" />
+                <span class="bw-field-error" id="regLastNameError" role="alert"></span>
+            </div>
+        </div>
+
+        <div class="bw-form-group">
+            <label for="regEmail">Email address</label>
+            <input type="email" id="regEmail" class="bw-input" placeholder="you@example.com" autocomplete="email" required />
+            <span class="bw-field-error" id="regEmailError" role="alert"></span>
+        </div>
+
+        <div class="bw-form-group">
+            <label for="regPassword">Password</label>
+            <div class="bw-input-action-wrap">
+                <input type="password" id="regPassword" class="bw-input has-action" placeholder="At least 6 characters" autocomplete="new-password" required minlength="6" />
+                <button type="button"
+                        class="bw-input-action-btn js-toggle-password"
+                        data-target="regPassword"
+                        aria-label="Show password"
+                        title="Show password"
+                        aria-pressed="false"
+                        data-visible="false">
+                    <span class="bw-eye-icon bw-eye-off" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                            <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                            <line x1="1" y1="1" x2="23" y2="23" />
+                        </svg>
+                    </span>
+                    <span class="bw-eye-icon bw-eye-open" aria-hidden="true" hidden>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                    </span>
+                </button>
+            </div>
+            <span class="bw-field-error" id="regPasswordError" role="alert"></span>
+        </div>
+
+        <div class="bw-form-group">
+            <label for="regConfirmPassword">Confirm password</label>
+            <div class="bw-input-action-wrap">
+                <input type="password" id="regConfirmPassword" class="bw-input has-action" placeholder="Re-enter your password" autocomplete="new-password" required />
+                <button type="button"
+                        class="bw-input-action-btn js-toggle-password"
+                        data-target="regConfirmPassword"
+                        aria-label="Show confirm password"
+                        title="Show confirm password"
+                        aria-pressed="false"
+                        data-visible="false">
+                    <span class="bw-eye-icon bw-eye-off" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                            <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                            <line x1="1" y1="1" x2="23" y2="23" />
+                        </svg>
+                    </span>
+                    <span class="bw-eye-icon bw-eye-open" aria-hidden="true" hidden>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                    </span>
+                </button>
+            </div>
+            <span class="bw-field-error" id="regConfirmPasswordError" role="alert"></span>
+        </div>
+
+        <button type="submit" class="bw-btn bw-btn-primary bw-btn-block">Create Account</button>
+    </form>
+
+    <!-- Step 2: Inclusive Profile & Budget Setup -->
+    <form id="bwOnboardingForm" class="bw-auth-form" hidden novalidate>
+        <div class="bw-onboarding-banner">
+            <strong>Personalize your BaonWise workspace</strong>
+            <p class="bw-muted-xs">Your new profile starts with a clean ledger ready for your first entries.</p>
+        </div>
+
+        <div class="bw-form-row">
+            <div class="bw-form-group">
+                <label for="onboardPreferredName">Preferred name</label>
+                <input type="text" id="onboardPreferredName" class="bw-input" placeholder="What should we call you?" required maxlength="40" />
+                <span class="bw-field-error" id="onboardNameError" role="alert"></span>
+            </div>
+
+            <div class="bw-form-group">
+                <label for="onboardAccountType">Account type</label>
+                <select id="onboardAccountType" class="bw-input">
+                    <option value="Student">Student</option>
+                    <option value="Working Student">Working Student</option>
+                    <option value="Employed">Employed</option>
+                    <option value="Freelancer / Self-employed">Freelancer / Self-employed</option>
+                    <option value="Business Owner">Business Owner</option>
+                    <option value="Other">Other</option>
+                    <option value="Prefer not to say">Prefer not to say</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Conditional Student Fields -->
+        <div id="onboardStudentFields">
+            <div class="bw-form-group">
+                <label for="onboardSchool">School or university (Optional)</label>
+                <input type="text" id="onboardSchool" class="bw-input" placeholder="e.g. University of the Philippines" maxlength="100" />
+            </div>
+
+            <div class="bw-form-row">
+                <div class="bw-form-group">
+                    <label for="onboardCourse">Course or program (Optional)</label>
+                    <input type="text" id="onboardCourse" class="bw-input" placeholder="e.g. BS Accountancy" maxlength="80" />
+                </div>
+
+                <div class="bw-form-group">
+                    <label for="onboardYearLevel">Year level (Optional)</label>
+                    <select id="onboardYearLevel" class="bw-input">
+                        <option value="">Select year level</option>
+                        <option value="1st Year">1st Year</option>
+                        <option value="2nd Year">2nd Year</option>
+                        <option value="3rd Year">3rd Year</option>
+                        <option value="4th Year">4th Year</option>
+                        <option value="5th Year">5th Year</option>
+                        <option value="Senior High">Senior High</option>
+                        <option value="Graduate">Graduate</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conditional Non-Student / Working Fields -->
+        <div id="onboardWorkFields" hidden>
+            <div class="bw-form-row">
+                <div class="bw-form-group">
+                    <label for="onboardOccupation">Occupation (Optional)</label>
+                    <input type="text" id="onboardOccupation" class="bw-input" placeholder="e.g. Software Engineer, Designer" maxlength="80" />
+                </div>
+                <div class="bw-form-group">
+                    <label for="onboardIncomeSource">Primary income source (Optional)</label>
+                    <input type="text" id="onboardIncomeSource" class="bw-input" placeholder="e.g. Salary, Client Projects" maxlength="80" />
+                </div>
+            </div>
+        </div>
+
+        <div class="bw-form-row">
+            <div class="bw-form-group">
+                <label for="onboardIncomeFrequency">Income / Allowance frequency</label>
+                <select id="onboardIncomeFrequency" class="bw-input">
+                    <option value="daily">Daily</option>
+                    <option value="weekly" selected>Weekly</option>
+                    <option value="biweekly">Biweekly</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="irregular">Irregular</option>
+                </select>
+            </div>
+
+            <div class="bw-form-group">
+                <label for="onboardCurrency">Preferred currency</label>
+                <select id="onboardCurrency" class="bw-input">
+                    <option value="PHP" selected>Philippine Peso (PHP ₱)</option>
+                    <option value="USD">US Dollar (USD $)</option>
+                    <option value="EUR">Euro (EUR €)</option>
+                    <option value="GBP">British Pound (GBP £)</option>
+                    <option value="JPY">Japanese Yen (JPY ¥)</option>
+                    <option value="CAD">Canadian Dollar (CAD C$)</option>
+                    <option value="AUD">Australian Dollar (AUD A$)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="bw-form-row">
+            <div class="bw-form-group">
+                <label for="onboardWeeklyAllowance" id="onboardBudgetAmountLabel">Weekly allowance / budget</label>
+                <input type="number" id="onboardWeeklyAllowance" class="bw-input" value="1500" min="0" step="50" required />
+                <span class="bw-field-error" id="onboardWeeklyError" role="alert"></span>
+            </div>
+
+            <div class="bw-form-group">
+                <label for="onboardMonthlyLimit">Monthly spending limit</label>
+                <input type="number" id="onboardMonthlyLimit" class="bw-input" value="6000" min="0" step="100" required />
+                <span class="bw-field-error" id="onboardMonthlyError" role="alert"></span>
+            </div>
+        </div>
+
+        <div class="bw-form-group">
+            <label id="onboardDaysLabel">School days</label>
+            <div class="bw-day-chips" id="onboardSchoolDays" role="group" aria-label="Select applicable days">
+                <label class="bw-day-chip"><input type="checkbox" value="1" checked /><span>Mon</span></label>
+                <label class="bw-day-chip"><input type="checkbox" value="2" checked /><span>Tue</span></label>
+                <label class="bw-day-chip"><input type="checkbox" value="3" checked /><span>Wed</span></label>
+                <label class="bw-day-chip"><input type="checkbox" value="4" checked /><span>Thu</span></label>
+                <label class="bw-day-chip"><input type="checkbox" value="5" checked /><span>Fri</span></label>
+                <label class="bw-day-chip"><input type="checkbox" value="6" /><span>Sat</span></label>
+                <label class="bw-day-chip"><input type="checkbox" value="0" /><span>Sun</span></label>
+            </div>
+        </div>
+
+        <button type="submit" class="bw-btn bw-btn-primary bw-btn-block">Finish Setup & Open Home</button>
+    </form>
+
+    <div class="bw-auth-footer">
+        <p class="bw-muted-sm">
+            Already have an account?
+            <a asp-controller="Home" asp-action="Login" class="bw-text-link">Log In</a>
+        </p>
+    </div>
+</div>
