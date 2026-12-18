@@ -80,6 +80,39 @@
             }
         });
 
+        // 3b. Mobile navigation toggle
+        safe("mobileMenu", function () {
+            var btn = document.getElementById("mobileMenuToggleBtn");
+            var sidebar = document.getElementById("appSidebar");
+            var backdrop = document.getElementById("sidebarBackdrop");
+            if (!btn || !sidebar || !backdrop) return;
+
+            function setOpen(open) {
+                sidebar.classList.toggle("is-open", open);
+                backdrop.classList.toggle("is-visible", open);
+                btn.setAttribute("aria-expanded", open ? "true" : "false");
+                btn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+            }
+
+            btn.addEventListener("click", function () {
+                setOpen(!sidebar.classList.contains("is-open"));
+            });
+            backdrop.addEventListener("click", function () {
+                setOpen(false);
+            });
+            sidebar.querySelectorAll("a").forEach(function (link) {
+                link.addEventListener("click", function () {
+                    setOpen(false);
+                });
+            });
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") setOpen(false);
+            });
+            window.addEventListener("resize", function () {
+                if (window.innerWidth > 1199) setOpen(false);
+            });
+        });
+
         // 4. Forgot Password Toggle on Login
         safe("forgotPassword", function () {
             var forgotBtn = document.getElementById("forgotPasswordBtn");

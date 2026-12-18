@@ -7,13 +7,11 @@ namespace BaonWise.Services.Notifications;
 public class NotificationDispatcher : INotificationDispatcher
 {
     private readonly ApplicationDbContext _db;
-    private readonly ISmsSender _sms;
     private readonly IWebPushSender _push;
 
-    public NotificationDispatcher(ApplicationDbContext db, ISmsSender sms, IWebPushSender push)
+    public NotificationDispatcher(ApplicationDbContext db, IWebPushSender push)
     {
         _db = db;
-        _sms = sms;
         _push = push;
     }
 
@@ -27,7 +25,6 @@ public class NotificationDispatcher : INotificationDispatcher
 
         if (pending.Count == 0) return;
 
-        var user = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
         var subscriptions = await _db.PushSubscriptions
             .Where(s => s.UserId == userId && s.ExpiredAtUtc == null)
             .ToListAsync(cancellationToken);
@@ -40,10 +37,9 @@ public class NotificationDispatcher : INotificationDispatcher
             try
             {
                 if (alert.Channel == "Sms")
-                    await SendSmsAsync(user, alert, cancellationToken);
-                else
-                    await SendPushAsync(subscriptions, alert, cancellationToken);
+                    throw new NotificationSkippedException("SMS notifications are no longer sent.");
 
+                await SendPushAsync(subscriptions, alert, cancellationToken);
                 alert.MarkSent();
             }
             catch (NotificationSkippedException ex)
@@ -61,21 +57,6 @@ public class NotificationDispatcher : INotificationDispatcher
 
             await _db.SaveChangesAsync(cancellationToken);
         }
-    }
-
-    private async Task SendSmsAsync(User? user, BudgetNotification alert, CancellationToken cancellationToken)
-    {
-        if (user == null || !user.SmsAlertsEnabled)
-            throw new NotificationSkippedException("SMS alerts are off.");
-
-        var to = PhoneNumberFormatter.ToE164(user.MobileNumber);
-        if (to == null)
-            throw new InvalidOperationException("Mobile number is not a valid phone number.");
-
-        if (!_sms.IsConfigured)
-            throw new NotificationSkippedException("Twilio is not configured on the server.");
-
-        await _sms.SendAsync(to, $"{alert.Title}. {alert.Message}", cancellationToken);
     }
 
     private async Task SendPushAsync(List<PushSubscription> subscriptions, BudgetNotification alert, CancellationToken cancellationToken)

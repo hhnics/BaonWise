@@ -55,10 +55,6 @@ public class EfFinanceService : IFinanceService
     {
         var user = await _db.Users.FirstAsync(u => u.Id == userId);
         user.SetMobileNumber(mobileNumber);
-        if (smsAlerts && string.IsNullOrWhiteSpace(user.MobileNumber))
-            throw new InvalidOperationException("Add a mobile number before turning on SMS alerts.");
-        if (smsAlerts && PhoneNumberFormatter.ToE164(user.MobileNumber) == null)
-            throw new InvalidOperationException("Enter a mobile number like 09XXXXXXXXX or +639XXXXXXXXX.");
 
         var zone = string.IsNullOrWhiteSpace(timeZoneId) ? user.TimeZoneId : timeZoneId.Trim();
         if (zone is not ("Asia/Manila" or "UTC"))
@@ -68,7 +64,7 @@ public class EfFinanceService : IFinanceService
         if (!TimeOnly.TryParse(clock, out var parsed))
             throw new InvalidOperationException("Choose a reminder time.");
 
-        user.SetAlertPreferences(dailyReminder, smsAlerts, pushAlerts);
+        user.SetAlertPreferences(dailyReminder, false, pushAlerts);
         user.SetReminderSchedule(zone, parsed.ToString("HH:mm"));
         await _db.SaveChangesAsync();
     }

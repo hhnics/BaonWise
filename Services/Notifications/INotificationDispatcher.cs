@@ -1,11 +1,5 @@
 namespace BaonWise.Services.Notifications;
 
-public interface ISmsSender
-{
-    bool IsConfigured { get; }
-    Task SendAsync(string toE164, string body, CancellationToken cancellationToken = default);
-}
-
 public interface IWebPushSender
 {
     bool IsConfigured { get; }
