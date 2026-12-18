@@ -71,7 +71,7 @@ public class FinanceRulesTests
     }
 
     [Test]
-    public void Plan_DailyReminderWithoutMobile_SkipsSms()
+    public void Plan_DailyReminder_UsesInAppAndPushOnly()
     {
         var alerts = SpendingAlertPlanner.Plan(new AlertPlanInput
         {
@@ -81,14 +81,14 @@ public class FinanceRulesTests
             DailyReminderEnabled = true,
             PushAlertsEnabled = true,
             SmsAlertsEnabled = true,
-            MobileNumber = ""
+            MobileNumber = "09171234567"
         });
 
         Assert.That(alerts.Select(a => a.Channel), Is.EquivalentTo(new[] { "InApp", "Push" }));
     }
 
     [Test]
-    public void Plan_OverDailyLimitWithMobile_IncludesSms()
+    public void Plan_OverDailyLimit_DoesNotCreateSms()
     {
         var alerts = SpendingAlertPlanner.Plan(new AlertPlanInput
         {
@@ -101,7 +101,8 @@ public class FinanceRulesTests
             MobileNumber = "09171234567"
         });
 
-        Assert.That(alerts.Any(a => a.Channel == "Sms" && a.Category == "budget"), Is.True);
+        Assert.That(alerts.Any(a => a.Channel == "Sms"), Is.False);
+        Assert.That(alerts.Any(a => a.Channel == "InApp" && a.Category == "budget"), Is.True);
     }
 
     [Test]
@@ -149,12 +150,6 @@ public class FinanceRulesTests
 
         Assert.That(guidance.SafeDailyLimit, Is.EqualTo(0m));
         Assert.That(guidance.StatusBadge, Is.EqualTo("No Active Budget"));
-    }
-
-    [Test]
-    public void ToE164_PhilippineMobile_AddsCountryCode()
-    {
-        Assert.That(PhoneNumberFormatter.ToE164("09171234567"), Is.EqualTo("+639171234567"));
     }
 
     [Test]

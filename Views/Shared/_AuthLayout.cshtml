@@ -56,10 +56,18 @@
             </div>
 
             <p class="bw-auth-bottom-note">Spend wisely. Make every peso count.</p>
+            <div class="bw-phone-cover-actions">
+                <a class="bw-btn bw-btn-primary" id="phoneCreateAccountBtn" asp-controller="Home" asp-action="Register">Create Account</a>
+                <a class="bw-btn bw-btn-secondary" id="phoneLoginBtn" asp-controller="Home" asp-action="Login">Log In</a>
+            </div>
         </aside>
 
         <main class="bw-auth-main">
             <div class="bw-auth-topbar">
+                <button type="button" class="bw-phone-cover-back" id="phoneCoverBack">
+                    @await Html.PartialAsync("_Icon", "chevron-left")
+                    <span>Back</span>
+                </button>
                 <a asp-controller="Home" asp-action="Index" class="bw-back-home-link">
                     @await Html.PartialAsync("_Icon", "chevron-left")
                     <span>Back to Home</span>

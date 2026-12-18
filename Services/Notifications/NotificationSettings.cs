@@ -1,17 +1,5 @@
 namespace BaonWise.Services.Notifications;
 
-public class TwilioSettings
-{
-    public string AccountSid { get; set; } = string.Empty;
-    public string AuthToken { get; set; } = string.Empty;
-    public string FromNumber { get; set; } = string.Empty;
-
-    public bool IsConfigured =>
-        !string.IsNullOrWhiteSpace(AccountSid)
-        && !string.IsNullOrWhiteSpace(AuthToken)
-        && !string.IsNullOrWhiteSpace(FromNumber);
-}
-
 public class WebPushSettings
 {
     public string Subject { get; set; } = "mailto:admin@baonwise.local";

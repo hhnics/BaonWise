@@ -71,7 +71,6 @@ Leave these empty in git. Set them as environment variables or user secrets.
 | SQL Server | `ConnectionStrings:DefaultConnection` | `ConnectionStrings__DefaultConnection` |
 | Gmail SMTP for password reset | `Email:Username`, `Email:Password` | `Email__Username`, `Email__Password` |
 | Google sign-in | `Authentication:Google:ClientId`, `Authentication:Google:ClientSecret` | `Authentication__Google__ClientId`, `Authentication__Google__ClientSecret` |
-| Twilio SMS | `Twilio:AccountSid`, `Twilio:AuthToken`, `Twilio:FromNumber` | `Twilio__AccountSid`, `Twilio__AuthToken`, `Twilio__FromNumber` |
 | Browser push | `WebPush:PublicKey`, `WebPush:PrivateKey`, `WebPush:Subject` | `WebPush__PublicKey`, `WebPush__PrivateKey`, `WebPush__Subject` |
 
 Google redirect URI to allow: `https://YOUR-HOST/signin-google` (and `http://localhost:5155/signin-google` for local development).
@@ -86,8 +85,6 @@ Put the public key in `WebPush:PublicKey` and the private key in `WebPush:Privat
 
 Password reset mail uses Gmail SMTP on port 587. `Email:Password` must be a Gmail app password, not the normal Gmail password.
 
-Twilio `FromNumber` must be an SMS-enabled number in E.164 form, for example `+15551234567`. Philippine mobiles entered as `09XXXXXXXXX` are sent as `+63`.
-
 ## What is wired without those secrets
 
 - Registration, login, logout, remember-me, lockout, and PBKDF2 password hashing
@@ -95,7 +92,7 @@ Twilio `FromNumber` must be an SMS-enabled number in E.164 form, for example `+1
 - Google sign-in once the client id and secret are configured. The button stays hidden until then
 - Weekly allowance, transactions, guaranteed savings percentage, and guidance from the database
 - In-app alerts stored in `BudgetNotifications`, including a background scan that does not wait for the dashboard to open
-- SMS and Web Push senders. Without credentials they record a skipped delivery instead of pretending the message was sent
+- Web Push. Without credentials it records a skipped delivery instead of pretending the message was sent
 
 Daily reminders use each user's time zone and preferred time (default 08:00 Asia/Manila) and stay eligible for two hours so a short outage still sends one reminder. The dedup key stops a second copy the same day.
 
