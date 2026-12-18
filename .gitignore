@@ -209,6 +209,7 @@ DocProject/Help/html
 
 # Click-Once directory
 publish/
+publish.zip
 
 # Publish Web Output
 *.[Pp]ublish.xml

@@ -19,20 +19,20 @@
     var todayRemaining = todayLimit - todaySpent;
     var todayTone = !todayHasLimit ? "slate" : todaySpent > todayLimit ? "danger" : todayPercent >= 80 ? "warning" : "success";
     var todayStatus = !todayHasLimit ? "No daily limit" : todaySpent > todayLimit ? "Over today" : "On pace";
-    var hasActivity = Model.AllTransactions.Count > 0;
-    var planIsSet = Model.GuaranteedSavings.Percent > 0;
-    var showDaily = hasActivity || planIsSet;
     var spendableDayCount = Model.SchoolDays.Count;
-    var spendableToday = showDaily && spendableDayCount > 0
+    var spendableToday = spendableDayCount > 0
         ? Math.Round(Model.WeeklyRemainingBalance / spendableDayCount, 2, MidpointRounding.AwayFromZero)
         : 0m;
     var isStudentDays = Model.Student.AccountType is "Student" or "Working Student";
     var dayUnit = spendableDayCount == 1
         ? (isStudentDays ? "school day" : "budget day")
         : (isStudentDays ? "school days" : "budget days");
-    var shownTodayLimit = showDaily ? todayLimit : 0m;
-    var shownTodayRemaining = showDaily ? todayRemaining : 0m;
-    var shownGuidanceRemaining = showDaily ? Model.SpendingGuidance.RemainingToday : 0m;
+    var daysLeftUnit = Model.DaysLeftInWeek == 1
+        ? (isStudentDays ? "school day" : "budget day")
+        : (isStudentDays ? "school days" : "budget days");
+    var shownTodayLimit = todayLimit;
+    var shownTodayRemaining = todayRemaining;
+    var shownGuidanceRemaining = Model.SpendingGuidance.RemainingToday;
     var adviceTone = Model.SpendingGuidance.StatusBadge is "Over today's limit" or "Unusually high spending"
         ? "danger"
         : "slate";
@@ -102,7 +102,7 @@
                 </div>
             </div>
             <div class="bw-kpi-foot">
-                <span class="bw-muted-sm" id="kpiDaysLeftText">@Model.DaysLeftInWeek school day(s) left this week</span>
+                <span class="bw-muted-sm" id="kpiDaysLeftText">@Model.DaysLeftInWeek @daysLeftUnit left this week</span>
             </div>
         </article>
 
@@ -119,9 +119,9 @@
                 @Model.Currency.Symbol@spendableToday.ToString("N2")
             </div>
             <div class="bw-kpi-math" id="kpiSpendableMath" hidden>
-                <p class="bw-kpi-math-lead" id="kpiSpendableMathLead">@(showDaily ? "Split the weekly remaining evenly across the selected days." : "This stays at zero until a savings plan or an expense is saved.")</p>
+                <p class="bw-kpi-math-lead" id="kpiSpendableMathLead">Split the weekly remaining evenly across the selected days.</p>
                 <div id="kpiSpendableMathRows">
-                    @if (showDaily && spendableDayCount > 0)
+                    @if (spendableDayCount > 0)
                     {
                         <div class="bw-kpi-math-row">
                             <strong id="kpiSpendableMathRemaining">@Model.Currency.Symbol@Model.WeeklyRemainingBalance.ToString("N2")</strong>
@@ -139,7 +139,7 @@
                 </div>
             </div>
             <div class="bw-kpi-foot">
-                <span class="bw-muted-sm" id="kpiIncomeCount">@(showDaily ? $"Weekly remaining split across {spendableDayCount} school day(s)" : "No expenses yet")</span>
+                <span class="bw-muted-sm" id="kpiIncomeCount">@(spendableDayCount > 0 ? $"Weekly remaining split across {spendableDayCount} {dayUnit}" : "Select days to split the weekly remaining")</span>
             </div>
         </article>
 
@@ -193,7 +193,7 @@
                     <span class="bw-status-badge is-@adviceTone"
                           id="guidanceStatusBadge">@Model.SpendingGuidance.StatusBadge</span>
                 </div>
-                <p class="bw-guidance-copy" id="guidanceTipText">@(showDaily ? Model.SpendingGuidance.TipMessage : "Your weekly allowance is saved. Spendable today stays at zero until you set a savings plan or log an expense.")</p>
+                <p class="bw-guidance-copy" id="guidanceTipText">@Model.SpendingGuidance.TipMessage</p>
                 <div class="bw-guidance-stats">
                     <div class="bw-guidance-stat">
                         <span class="bw-stat-label" id="guidanceRemainingLabel">@(Model.SpendingGuidance.RemainingToday < 0 ? "Overspent Today" : "Remaining Today")</span>
@@ -240,14 +240,10 @@
                 </div>
 
                 <div class="bw-progress-meta">
-                    <span id="budgetLimitPercentText">@(!showDaily || !todayHasLimit ? "No daily limit set" : $"{todayPercent}% of today's limit used")</span>
+                    <span id="budgetLimitPercentText">@(!todayHasLimit ? "No daily limit set" : $"{todayPercent}% of today's limit used")</span>
                     <span id="budgetLimitRemainingText" class="js-money-label"
                           data-php="@shownTodayRemaining">
-                        @if (!showDaily)
-                        {
-                            @:No expenses yet
-                        }
-                        else if (!todayHasLimit)
+                        @if (!todayHasLimit)
                         {
                             @:Set a weekly budget to get a daily limit
                         }
