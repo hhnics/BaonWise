@@ -73,7 +73,8 @@ public static class FinanceGuidanceCalculator
         var recommendedToday = equalDaily;
         var remainingToday = isApplicableDayToday ? recommendedToday - spentToday : 0m;
 
-        var dayLabel = (accountType is "Student" or "Working Student") ? "school day(s)" : "budget day(s)";
+        var dayWord = accountType is "Student" or "Working Student" ? "school" : "budget";
+        var dayLabel = dayCount == 1 ? $"{dayWord} day" : $"{dayWord} days";
         string statusBadge;
         string headline;
         string tip;
@@ -101,7 +102,7 @@ public static class FinanceGuidanceCalculator
         {
             statusBadge = "On Pace";
             headline = $"₱{recommendedToday:N2} recommended today";
-            tip = $"You've spent ₱{spentToday:N2} today with ₱{remainingToday:N2} left in today's suggested limit across {remainingApplicableDays} {dayLabel}.";
+            tip = $"Today's limit is ₱{recommendedToday:N2}, the allowance after savings split across {dayCount} {dayLabel}. You spent ₱{spentToday:N2}, so ₱{remainingToday:N2} is left today.";
         }
 
         return new SpendingGuidanceViewModel
