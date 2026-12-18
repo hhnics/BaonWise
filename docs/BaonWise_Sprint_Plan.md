@@ -41,7 +41,7 @@ NUnit covers auth, transaction create/update/delete, and the guidance rules. Tes
    - **Jenelle (Frontend & UI/UX):** `Views/Home/Index.cshtml`, `Views/Home/WeeklyBudget.cshtml`, `Views/Home/Analytics.cshtml`, `Views/Shared/`, `wwwroot/css/`
    - **Jamila (Frontend & QA):** `Views/Home/Transactions.cshtml`, `Views/Home/BudgetsGoals.cshtml`, `Views/Home/Settings.cshtml`, `Views/Home/Login.cshtml`, `Views/Home/Register.cshtml`, `wwwroot/js/`, QA docs
    - Pages stay in `Views/Home/`. Do not split them into new view folders. If two people must edit the same file, agree on who goes first and pull before starting.
-4. **Computed Rules, Not Stored Flags:** Budget status is computed by `FinanceGuidanceCalculator`. `Healthy` is under 80% used, `Approaching Limit` is 80% to 99%, `Limit Reached` is exactly 100%, and `Over Budget` is above 100%. Weekly remaining is `Weekly allowance − planned savings − expenses this week`. The safe daily limit is `(Weekly allowance − planned savings) / selected school-day count`. Spendable Today is `weekly remaining / selected school-day count`. A brand-new account with no savings plan and no transactions shows Spendable Today as `₱0.00`.
+4. **Computed Rules, Not Stored Flags:** Budget status is computed by `FinanceGuidanceCalculator`. `Healthy` is under 80% used, `Approaching Limit` is 80% to 99%, `Limit Reached` is exactly 100%, and `Over Budget` is above 100%. Weekly remaining is `Weekly allowance − planned savings − expenses this week`. The safe daily limit is `(Weekly allowance − planned savings) / selected school-day count`. Spendable Today is `weekly remaining / selected school-day count`. A savings percent of 0 reserves nothing, and Spendable Today still uses that split. Remaining Today is the safe daily limit minus today's expenses.
 5. **Money Is Always `decimal`:** Never use `double` or `float` for amounts. Store money with `HasPrecision(18, 2)`. Store timestamps in UTC. Show them in the user's time zone, which defaults to Asia/Manila.
 6. **Pinned Versions:** Use the .NET 10 SDK with EF Core 10.0.x and SQL Server. The app database is SQL Server Express (`localhost\SQLEXPRESS`, Windows authentication). NUnit tests may use SQLite in memory. Do not switch the app database to SQLite, and do not install EF Core 11.
 7. **Branching:** Never commit directly to `main`. Branch off `develop` as `feature/<name>-<task>`, open a PR, and get one teammate review before merging to `develop`. Merge `develop` to `main` only at the end of each sprint.
@@ -175,7 +175,7 @@ Sprints/
 - **Task:** Home and Budget Plan read the server model.
 - **Files to touch:** `Views/Home/Index.cshtml`, `Views/Home/WeeklyBudget.cshtml`, `wwwroot/css/baonwise.css`.
 - **What to do:**
-  1. The four Home cards show Weekly Allowance, Weekly Remaining Balance, Spendable Today, and Today's Expenses. A new account shows the allowance the user typed and leaves Spendable Today at `₱0.00` until a savings plan or an expense exists.
+  1. The four Home cards show Weekly Allowance, Weekly Remaining Balance, Spendable Today, and Today's Expenses. A new account shows the allowance the user typed. Spendable Today is the weekly remaining divided by the selected day count, including when the savings percent is 0.
   2. Budget Plan edits the weekly allowance and the selected days, then shows the remaining balance.
   3. Show a success toast after a save, and show the server's validation text for a bad amount or an empty day selection.
 - **Definition of Done:** After saving a weekly allowance, Home shows that amount without a manual database edit.
@@ -336,7 +336,7 @@ Sprints/
 - **What to do:**
   1. The Weekly Remaining coin icon toggles a short calculation: allowance, minus planned savings, minus expenses this week, equals what is left.
   2. The Spendable Today icon toggles weekly remaining divided by the selected day count. The Today's Expenses icon lists each expense logged today and the total. Income is not included in that total.
-  3. The advice card shows the reserved amount in the sentence when a plan is set. Keep the existing card layout.
+  3. The advice sentence states today's limit, what was spent today, and what is left today. Keep the existing card layout.
 - **Definition of Done:** Opening and closing each icon does not change the amounts. The words match the pesos on the card.
 
 #### Task 5.4: Jamila (Frontend & QA)
@@ -344,7 +344,7 @@ Sprints/
 - **Files to touch:** `Views/Home/BudgetsGoals.cshtml`, `wwwroot/js/baonwise.js`, `docs/qa_test_matrix.md`.
 - **What to do:**
   1. The smart budget plan control sets the savings percent and shows "You will set aside ₱X this week."
-  2. At 0%, Spendable Today stays ₱0.00 until an expense exists. After a percent is saved, Spendable Today shows the split.
+  2. At 0%, planned savings is ₱0.00 and Spendable Today still shows the weekly split. Remaining Today is today's limit minus today's expenses. After a percent is saved, both amounts use the allowance after savings.
   3. Test 0%, 5%, 80%, a value above 80%, and a change made after an expense already exists.
 - **Definition of Done:** Changing the percent updates the Home remaining balance on the next load. The QA sheet records the ₱500 example.
 

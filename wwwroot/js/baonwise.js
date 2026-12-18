@@ -595,7 +595,7 @@
         const remainingApplicableDays = days.filter((d) => d.isSchoolDay && !d.isPast).length;
         const isApplicableToday = schoolDays.includes(todayZero.getDay());
         const isStudent = isStudentAccount(app.state?.student?.accountType);
-        const dayNoun = isStudent ? "school day(s)" : "budget day(s)";
+        const dayNoun = isStudent ? "school days" : "budget days";
 
         const equalDaily = schoolDays.length > 0
             ? Math.round((spendableBudget / schoolDays.length) * 100) / 100
@@ -645,9 +645,10 @@
             } else {
                 badge = "On Pace";
                 headline = `${formatMoney(dailyAllowance, false, false)} recommended today`;
-                tip = `You've spent ${formatMoney(spentToday, false, false)} today with ${formatMoney(remainingToday, false, false)} left in today's limit across ${remainingApplicableDays} ${dayNoun}.`;
+                const splitNoun = schoolDays.length === 1 ? dayNoun.replace("days", "day") : dayNoun;
+                tip = `Today's limit is ${formatMoney(dailyAllowance, false, false)}, the allowance after savings split across ${schoolDays.length} ${splitNoun}. You spent ${formatMoney(spentToday, false, false)}, so ${formatMoney(remainingToday, false, false)} is left today.`;
             }
-            statusNote = `Equal share across ${schoolDays.length} ${dayNoun}`;
+            statusNote = `Equal share across ${schoolDays.length} ${schoolDays.length === 1 ? dayNoun.replace("days", "day") : dayNoun}`;
         }
 
         return {
@@ -1060,7 +1061,8 @@
         const weekly = computeWeeklyMetrics(0);
         const monthly = computeMonthlyMetrics();
         const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-        const dayWord = isStudentAccount(s.accountType) ? "school day(s)" : "budget day(s)";
+        const dayWord = isStudentAccount(s.accountType) ? "school days" : "budget days";
+        const daysLeftWord = weekly.remainingSchoolDays === 1 ? dayWord.replace("days", "day") : dayWord;
 
         setTxt("kpiBudgetPeriodPill", `Active ${app.state.budgetConfig.period} budget`.replace(/^\w/, (c) => c.toUpperCase()));
         setTxt("kpiWeeklyAllowance", formatMoney(weekly.weeklyAllowance));
@@ -1069,21 +1071,13 @@
         setTxt("kpiRemainingMathSavings", `− ${formatMoney(weekly.plannedSavings)}`);
         setTxt("kpiRemainingMathSpent", `− ${formatMoney(weekly.weeklySpent)}`);
         setTxt("kpiRemainingMathTotal", `= ${formatMoney(weekly.weeklyRemaining)}`);
-        setTxt("kpiDaysLeftText", `${weekly.remainingSchoolDays} ${dayWord} left this week`);
+        setTxt("kpiDaysLeftText", `${weekly.remainingSchoolDays} ${daysLeftWord} left this week`);
         const todayIso = toIsoDate(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()));
         const todayTxs = (app.state.transactions || []).filter((tx) => String(tx.date || "").slice(0, 10) === todayIso);
         const todayExpenseTxs = todayTxs.filter((tx) => String(tx.type || "").toLowerCase() !== "income");
         const todayExpenses = todayExpenseTxs.reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
 
-        const planIsSet = computePlannedSavings(Number(app.state?.weeklyAllowance || 0)) > 0;
-        const freshAccount = (app.state.transactions || []).length === 0 && !planIsSet;
-        if (freshAccount) {
-            setTxt("kpiMonthlyIncome", formatMoney(0));
-            setTxt("kpiIncomeCount", "No expenses yet");
-            renderSpendableMath(weekly, dayWord, true);
-        } else {
-            paintSpendableToday(weekly, setTxt, dayWord);
-        }
+        paintSpendableToday(weekly, setTxt, dayWord);
         setTxt("kpiMonthlyExpenses", formatMoney(todayExpenses));
         setTxt("kpiExpenseCount", `${todayExpenseTxs.length} expense log(s) today`);
         renderTodayExpensesMath(todayExpenseTxs, todayExpenses);
@@ -1099,24 +1093,16 @@
         if (adviceCard) adviceCard.classList.toggle("is-alert", weekly.adviceTone === "danger");
         const adviceCopy = document.getElementById("guidanceTipText");
         if (adviceCopy) adviceCopy.setAttribute("role", weekly.adviceTone === "danger" ? "alert" : "status");
-        const overspent = !freshAccount && weekly.remainingToday < 0;
+        const overspent = weekly.remainingToday < 0;
         setTxt("guidanceRemainingLabel", overspent ? "Overspent Today" : "Remaining Today");
         const remainEl = document.getElementById("guidanceRemainingToday");
         if (remainEl) {
-            const shownRemaining = freshAccount ? 0 : (overspent ? Math.abs(weekly.remainingToday) : weekly.remainingToday);
+            const shownRemaining = overspent ? Math.abs(weekly.remainingToday) : weekly.remainingToday;
             remainEl.textContent = formatMoney(shownRemaining);
             remainEl.classList.toggle("is-negative", overspent);
         }
-        if (freshAccount) {
-            setTxt("guidanceTipText", "Your weekly allowance is saved. Spendable today stays at zero until you set a savings plan or log an expense.");
-            const adviceBadgeFresh = document.getElementById("guidanceStatusBadge");
-            if (adviceBadgeFresh) {
-                adviceBadgeFresh.textContent = "Not started";
-                adviceBadgeFresh.className = "bw-status-badge is-slate";
-            }
-        }
 
-        const todayLimit = freshAccount ? 0 : Number(weekly.dailyAllowance || 0);
+        const todayLimit = Number(weekly.dailyAllowance || 0);
         const todaySpent = Number(weekly.spentToday || 0);
         const todayHasLimit = todayLimit > 0;
         const todayPct = todayHasLimit ? Math.round((todaySpent / todayLimit) * 100) : 0;
@@ -1124,17 +1110,15 @@
         const todayTone = !todayHasLimit ? "slate" : todaySpent > todayLimit ? "danger" : todayPct >= 80 ? "warning" : "success";
         setTxt("budgetLimitSpent", formatMoney(todaySpent));
         setTxt("budgetLimitCap", formatMoney(todayLimit));
-        setTxt("budgetLimitPercentText", freshAccount ? "No expenses yet" : (todayHasLimit ? `${todayPct}% of today's limit used` : "No daily limit set"));
-        setTxt("budgetLimitRemainingText", freshAccount
-            ? "No expenses yet"
-            : (!todayHasLimit
-                ? "Set a weekly budget to get a daily limit"
-                : todayRem >= 0 ? `Remaining: ${formatMoney(todayRem)}` : `Over by: ${formatMoney(Math.abs(todayRem))}`));
+        setTxt("budgetLimitPercentText", todayHasLimit ? `${todayPct}% of today's limit used` : "No daily limit set");
+        setTxt("budgetLimitRemainingText", !todayHasLimit
+            ? "Set a weekly budget to get a daily limit"
+            : todayRem >= 0 ? `Remaining: ${formatMoney(todayRem)}` : `Over by: ${formatMoney(Math.abs(todayRem))}`);
         const fill = document.getElementById("budgetLimitProgressFill");
         if (fill) { fill.style.width = `${Math.min(100, todayPct)}%`; fill.className = `bw-progress-fill is-${todayTone}`; }
         const badge = document.getElementById("budgetLimitStatusBadge");
         if (badge) {
-            badge.textContent = freshAccount ? "Not started" : (!todayHasLimit ? "No daily limit" : todaySpent > todayLimit ? "Over today" : "On pace");
+            badge.textContent = !todayHasLimit ? "No daily limit" : todaySpent > todayLimit ? "Over today" : "On pace";
             badge.className = `bw-status-badge is-${todayTone}`;
         }
 
@@ -2416,13 +2400,14 @@
     function paintSpendableToday(weekly, setTxt, dayWord) {
         const metrics = weekly || computeWeeklyMetrics(0);
         const write = setTxt || ((id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; });
-        const noun = dayWord || (isStudentAccount(app.state?.student?.accountType) ? "school day(s)" : "budget day(s)");
+        const noun = dayWord || (isStudentAccount(app.state?.student?.accountType) ? "school days" : "budget days");
         const dayCount = (app.state.schoolDays || []).length;
+        const splitNoun = dayCount === 1 ? noun.replace("days", "day") : noun;
         const remaining = Number(metrics.weeklyRemaining || 0) - pendingWeekExpense(metrics);
         const amount = dayCount > 0 ? Math.round((remaining / dayCount) * 100) / 100 : 0;
         write("kpiMonthlyIncome", formatMoney(amount));
-        write("kpiIncomeCount", dayCount > 0 ? `Weekly remaining split across ${dayCount} ${noun}` : "Select school days to split the weekly remaining");
-        renderSpendableMath(metrics, noun, false);
+        write("kpiIncomeCount", dayCount > 0 ? `Weekly remaining split across ${dayCount} ${splitNoun}` : "Select days to split the weekly remaining");
+        renderSpendableMath(metrics, noun);
     }
 
     function mathRow(amountText, labelText, isTotal) {
@@ -2436,7 +2421,7 @@
         return row;
     }
 
-    function renderSpendableMath(weekly, dayWord, freshAccount) {
+    function renderSpendableMath(weekly, dayWord) {
         const lead = document.getElementById("kpiSpendableMathLead");
         const rows = document.getElementById("kpiSpendableMathRows");
         if (!lead || !rows) return;
@@ -2447,11 +2432,6 @@
             ? (studentDays ? "school day" : "budget day")
             : (studentDays ? "school days" : "budget days");
         rows.replaceChildren();
-        if (freshAccount) {
-            lead.textContent = "This stays at zero until a savings plan or an expense is saved.";
-            rows.append(mathRow(`= ${formatMoney(0)}`, "spendable today", true));
-            return;
-        }
         if (dayCount <= 0) {
             lead.textContent = "Select at least one day before the weekly remaining can be split.";
             rows.append(mathRow(`= ${formatMoney(0)}`, "spendable today", true));

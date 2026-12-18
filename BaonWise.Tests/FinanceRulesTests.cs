@@ -132,6 +132,17 @@ public class FinanceRulesTests
     }
 
     [Test]
+    public void Guidance_ZeroSavings_StillSplitsTheAllowance()
+    {
+        var guidance = FinanceGuidanceCalculator.CalculateDailyGuidance(1000m, 100m, 100m, 0m, 1, 4, true, "Student", "weekly");
+
+        Assert.That(guidance.SafeDailyLimit, Is.EqualTo(250m));
+        Assert.That(guidance.RemainingToday, Is.EqualTo(150m));
+        Assert.That(guidance.TipMessage, Does.Contain("4 school days"));
+        Assert.That(guidance.TipMessage, Does.Contain("150.00 is left today"));
+    }
+
+    [Test]
     public void Guidance_ZeroBudget_DoesNotInventADailyLimit()
     {
         var guidance = FinanceGuidanceCalculator.CalculateDailyGuidance(0m, 0m, 0m, 0m, 5, 5, true, "Student", "weekly");
