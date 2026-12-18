@@ -12,7 +12,7 @@ public interface IBudgetMonitor
 }
 
 /// <summary>
-/// Creates deduplicated alerts from real balances, then asks the dispatcher to deliver SMS and push.
+/// Creates deduplicated alerts from real balances, then asks the dispatcher to deliver browser push.
 /// ponytail: one process scans every user on an interval. A second web server could race a send;
 /// the unique DedupKey stops duplicate rows, and DeliveryStatus stops a second send after the first commit.
 /// </summary>

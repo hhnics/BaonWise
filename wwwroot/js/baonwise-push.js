@@ -27,11 +27,10 @@
 
     function saveAlertPrefs() {
         var daily = document.getElementById("notifPrefDaily");
-        var sms = document.getElementById("smsOptInConsent");
         var mobile = document.getElementById("setMobileNumber");
         var zone = document.getElementById("setTimezone");
         var time = document.getElementById("notifPreferredTime");
-        if (!daily && !sms) return;
+        if (!daily) return;
         fetch("/Home/SaveAlertSettings", {
             method: "POST",
             credentials: "same-origin",
@@ -39,7 +38,7 @@
             body: JSON.stringify({
                 mobileNumber: mobile ? mobile.value : "",
                 dailyReminderEnabled: daily ? daily.checked : true,
-                smsAlertsEnabled: sms ? sms.checked : false,
+                smsAlertsEnabled: false,
                 pushAlertsEnabled: typeof Notification !== "undefined" && Notification.permission === "granted",
                 timeZoneId: zone ? zone.value : "Asia/Manila",
                 dailyReminderTime: time ? time.value : "08:00"
@@ -125,16 +124,14 @@
                 var data = JSON.parse(stateEl.textContent);
                 var student = data.student || {};
                 var dailyBox = document.getElementById("notifPrefDaily");
-                var smsBox = document.getElementById("smsOptInConsent");
                 var mobileBox = document.getElementById("setMobileNumber");
                 if (dailyBox) dailyBox.checked = student.dailyReminderEnabled !== false;
-                if (smsBox) smsBox.checked = !!student.smsAlertsEnabled;
                 if (mobileBox && student.mobileNumber) mobileBox.value = student.mobileNumber;
             } catch (e) { /* keep the form defaults */ }
         }
         var button = document.getElementById("requestPushPermBtn");
         if (button) button.addEventListener("click", function (e) { e.preventDefault(); subscribe(); });
-        ["notifPrefDaily", "smsOptInConsent", "notifPreferredTime", "setTimezone", "setMobileNumber"].forEach(function (id) {
+        ["notifPrefDaily", "notifPreferredTime", "setTimezone", "setMobileNumber"].forEach(function (id) {
             var el = document.getElementById(id);
             if (!el) return;
             el.addEventListener("change", saveAlertPrefs);

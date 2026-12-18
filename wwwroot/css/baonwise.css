@@ -4502,7 +4502,6 @@ body.bw-force-dark .bw-notif-pop.is-danger .bw-notif-pop-close {
     text-decoration: none;
     color: #fff;
 }
-}
 
 /* ============================================================
    BAONWISE LOGO PALETTE OVERRIDE (COZY COCOA, BLUSH & PESO GOLD)
@@ -4884,4 +4883,479 @@ button[class*="workspace"] {
     height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
+}
+
+/* Login reset panel lines up with the Log In button */
+.bw-login-form-clean .bw-below-password-row {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto 0.15rem;
+    min-height: 0;
+}
+
+.bw-login-form-clean .bw-forgot-link {
+    position: static;
+    margin: 0;
+    line-height: 1.3;
+}
+
+.bw-login-form-clean .bw-login-submit-wrap {
+    margin-top: 0.7rem;
+}
+
+.bw-login-form-clean .bw-forgot-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    width: 100%;
+    max-width: 320px;
+    margin: 1rem auto 0;
+    padding: 0.9rem 0.95rem 0.85rem;
+    box-sizing: border-box;
+}
+
+.bw-login-form-clean .bw-forgot-box[hidden] {
+    display: none !important;
+}
+
+.bw-login-form-clean .bw-forgot-box-title,
+.bw-login-form-clean .bw-forgot-box-copy {
+    margin: 0;
+}
+
+.bw-login-form-clean .bw-forgot-box-copy {
+    line-height: 1.45;
+}
+
+.bw-login-form-clean .bw-forgot-email-label {
+    margin: 0.35rem 0 0;
+}
+
+.bw-login-form-clean .bw-forgot-success {
+    margin: 0.25rem 0 0;
+    line-height: 1.45;
+}
+
+.bw-login-form-clean .bw-forgot-success[hidden] {
+    display: none !important;
+}
+
+.bw-login-form-clean .bw-forgot-box-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+}
+
+/* Phone and tablet only. Laptop widths stay on the rules above. */
+@media (max-width: 820px) {
+    .bw-app-shell,
+    .bw-main-wrapper,
+    .bw-content {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .bw-app-shell {
+        overflow-x: hidden;
+    }
+
+    .bw-topbar {
+        max-height: none !important;
+        height: auto !important;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .bw-topbar-left,
+    .bw-topbar-right,
+    .bw-breadcrumb {
+        min-width: 0;
+    }
+
+    .bw-topbar-right {
+        flex: 1 1 auto !important;
+        justify-content: flex-end;
+    }
+
+    .bw-card,
+    .bw-card-head,
+    .bw-table-card,
+    .bw-table-wrap,
+    .bw-budget-amounts-row {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .bw-table-wrap {
+        overflow-x: auto;
+    }
+
+    .bw-chart-box,
+    .bw-chart-box canvas {
+        max-width: 100%;
+    }
+
+    .bw-notif-panel,
+    .bw-account-panel {
+        max-width: calc(100vw - 1.5rem);
+    }
+}
+
+@media (max-width: 560px) {
+    .bw-topbar-left,
+    .bw-topbar-right {
+        flex: 1 1 100% !important;
+    }
+
+    .bw-topbar-right {
+        justify-content: flex-start;
+    }
+
+    .bw-week-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bw-week-grid.is-months {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bw-auth-brand-panel {
+        padding: 1.25rem 1.15rem;
+        gap: 1rem;
+    }
+
+    .bw-auth-card {
+        padding: 1.25rem 1rem;
+    }
+}
+
+/* One layout per device class: phone, tablet, laptop, desktop. */
+.bw-phone-cover-actions,
+.bw-phone-cover-back {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .bw-sidebar {
+        transform: translateX(-100%);
+    }
+
+    .bw-sidebar.is-open {
+        transform: translateX(0);
+    }
+
+    .bw-main-wrapper {
+        margin-left: 0;
+    }
+
+    .bw-mobile-menu-btn {
+        display: inline-flex;
+    }
+
+    .bw-topbar {
+        max-height: none !important;
+        height: auto !important;
+        flex-wrap: wrap;
+    }
+
+    .bw-topbar-left,
+    .bw-topbar-right {
+        flex: 1 1 100% !important;
+        min-width: 0;
+    }
+
+    .bw-grid-kpi,
+    .bw-grid-monitoring,
+    .bw-form-row,
+    .bw-guidance-stats,
+    .bw-guidance-stats--3 {
+        grid-template-columns: 1fr;
+    }
+
+    .bw-week-grid,
+    .bw-week-grid.is-months {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bw-auth-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .bw-phone-cover-actions {
+        display: none;
+    }
+
+    body:not(.is-auth-open) .bw-auth-main {
+        display: none;
+    }
+
+    body:not(.is-auth-open) .bw-auth-brand-panel {
+        min-height: 100vh;
+        min-height: 100dvh;
+        justify-content: space-between;
+        gap: 1.25rem;
+        padding: 1.35rem 1.25rem 1.4rem;
+    }
+
+    body:not(.is-auth-open) .bw-auth-hero-copy {
+        max-width: 22rem;
+        margin: auto;
+        text-align: center;
+    }
+
+    body:not(.is-auth-open) .bw-motto-display {
+        font-size: 2.35rem;
+        text-align: center;
+        margin: 0 0 0.75rem;
+    }
+
+    body:not(.is-auth-open) .bw-mini-chart-card {
+        display: block;
+        max-width: 100%;
+    }
+
+    body:not(.is-auth-open) .bw-phone-cover-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+        width: 100%;
+    }
+
+    body:not(.is-auth-open) .bw-phone-cover-actions .bw-btn {
+        width: 100%;
+    }
+
+    body:not(.is-auth-open) .bw-phone-cover-actions .bw-btn-primary {
+        background: #fcfaf6;
+        color: #5e3e2f;
+        border-color: #fcfaf6;
+    }
+
+    body.is-auth-open .bw-auth-brand-panel {
+        justify-content: center;
+        gap: 0;
+        padding: 0.75rem 1rem;
+        min-height: 0;
+    }
+
+    body.is-auth-open .bw-auth-eyebrow,
+    body.is-auth-open .bw-auth-desc,
+    body.is-auth-open .bw-auth-bottom-note,
+    body.is-auth-open .bw-auth-hero-copy,
+    body.is-auth-open .bw-mini-chart-card,
+    body.is-auth-open .bw-phone-cover-actions,
+    body.is-auth-open .bw-back-home-link {
+        display: none;
+    }
+
+    body.is-auth-open .bw-phone-cover-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.2rem;
+        background: none;
+        border: 0;
+        padding: 0;
+        color: #9e5741;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    body.is-auth-open .bw-auth-main {
+        padding: 0.7rem 0.9rem 1.25rem;
+    }
+
+    .bw-auth-center {
+        padding: 0.15rem 0 0.5rem;
+        align-items: flex-start;
+    }
+
+    .bw-auth-card {
+        padding: 1.2rem 1.05rem 1.1rem;
+    }
+
+    .bw-auth-card,
+    .bw-login-form-clean .bw-login-submit-btn,
+    .bw-login-form-clean .bw-login-google-btn,
+    .bw-login-form-clean .bw-below-password-row,
+    .bw-login-form-clean .bw-forgot-box,
+    .bw-login-form-clean .bw-login-or {
+        width: 100%;
+        max-width: none;
+    }
+
+    .bw-auth-form .bw-form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .bw-remember-centered {
+        justify-content: flex-start;
+        align-items: center;
+        width: 100%;
+        margin-top: 0.85rem;
+        text-align: left;
+    }
+
+    .bw-remember-centered span {
+        flex: 1;
+        text-align: left;
+        font-size: 0.92rem;
+        line-height: 1.3;
+        text-wrap: balance;
+    }
+
+    .bw-create-account-line {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.15rem;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+    .bw-sidebar {
+        transform: translateX(-100%);
+    }
+
+    .bw-sidebar.is-open {
+        transform: translateX(0);
+    }
+
+    .bw-main-wrapper {
+        margin-left: 0;
+    }
+
+    .bw-mobile-menu-btn {
+        display: inline-flex;
+    }
+
+    .bw-content {
+        max-width: 920px;
+        padding: 1.25rem 1.5rem 2rem;
+    }
+
+    .bw-grid-kpi {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bw-grid-monitoring {
+        grid-template-columns: 1fr;
+    }
+
+    .bw-week-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .bw-auth-shell {
+        grid-template-columns: 42% 58%;
+    }
+
+    .bw-auth-brand-panel {
+        padding: 1.5rem 1.35rem;
+    }
+
+    .bw-auth-hero-copy,
+    .bw-mini-chart-card {
+        max-width: 100%;
+    }
+
+    .bw-motto-display {
+        font-size: 2.15rem;
+    }
+
+    .bw-auth-card {
+        width: min(100%, 420px);
+        max-width: 420px;
+    }
+}
+
+@media (min-width: 1200px) and (max-width: 1599px) {
+    .bw-sidebar {
+        transform: none;
+    }
+
+    .bw-main-wrapper {
+        margin-left: var(--bw-sidebar-width);
+    }
+
+    .bw-mobile-menu-btn {
+        display: none;
+    }
+
+    .bw-content {
+        max-width: 1120px;
+    }
+
+    .bw-grid-kpi {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .bw-week-grid {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    .bw-auth-shell {
+        grid-template-columns: 42% 58%;
+    }
+
+    .bw-auth-hero-copy,
+    .bw-mini-chart-card {
+        max-width: 420px;
+    }
+
+    .bw-motto-display {
+        font-size: 2.85rem;
+    }
+
+    .bw-auth-card {
+        width: 440px;
+        max-width: 440px;
+    }
+}
+
+@media (min-width: 1600px) {
+    .bw-sidebar {
+        transform: none;
+    }
+
+    .bw-main-wrapper {
+        margin-left: var(--bw-sidebar-width);
+    }
+
+    .bw-mobile-menu-btn {
+        display: none;
+    }
+
+    .bw-content {
+        max-width: 1280px;
+    }
+
+    .bw-grid-kpi {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .bw-week-grid {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    .bw-auth-shell {
+        grid-template-columns: 38% 62%;
+    }
+
+    .bw-auth-hero-copy,
+    .bw-mini-chart-card {
+        max-width: 460px;
+    }
+
+    .bw-motto-display {
+        font-size: 3.15rem;
+    }
+
+    .bw-auth-card {
+        width: 480px;
+        max-width: 480px;
+    }
 }

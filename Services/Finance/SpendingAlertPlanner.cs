@@ -27,7 +27,7 @@ public sealed class PlannedAlert
     public required string Message { get; init; }
 }
 
-/// <summary>Decides which in-app, push, and SMS rows to store. Delivery is a separate step.</summary>
+/// <summary>Decides which in-app and push rows to store. Delivery is a separate step.</summary>
 public static class SpendingAlertPlanner
 {
     public static IReadOnlyList<PlannedAlert> Plan(AlertPlanInput input)
@@ -89,8 +89,6 @@ public static class SpendingAlertPlanner
         {
             Add(alerts, "InApp", draft);
             if (input.PushAlertsEnabled) Add(alerts, "Push", draft);
-            if (input.SmsAlertsEnabled && !string.IsNullOrWhiteSpace(input.MobileNumber))
-                Add(alerts, "Sms", draft);
         }
 
         return alerts;

@@ -4,6 +4,45 @@
 
     var token = (document.querySelector('meta[name="csrf-token"]') || {}).content || "";
 
+    (function initPhoneCover() {
+        var createBtn = document.getElementById("phoneCreateAccountBtn");
+        var loginBtn = document.getElementById("phoneLoginBtn");
+        var backBtn = document.getElementById("phoneCoverBack");
+        if (!createBtn || !loginBtn) return;
+
+        var path = window.location.pathname.toLowerCase();
+        var onRegister = path.indexOf("/register") !== -1;
+        var onLogin = path.indexOf("/login") !== -1;
+
+        function showForm() {
+            document.body.classList.add("is-auth-open");
+            if (window.location.hash !== "#form") {
+                history.replaceState(null, "", window.location.pathname + window.location.search + "#form");
+            }
+        }
+
+        function showCover() {
+            document.body.classList.remove("is-auth-open");
+            if (window.location.hash === "#form") {
+                history.replaceState(null, "", window.location.pathname + window.location.search);
+            }
+        }
+
+        if (window.location.hash === "#form") showForm();
+
+        createBtn.addEventListener("click", function (event) {
+            if (!onRegister) return;
+            event.preventDefault();
+            showForm();
+        });
+        loginBtn.addEventListener("click", function (event) {
+            if (!onLogin) return;
+            event.preventDefault();
+            showForm();
+        });
+        if (backBtn) backBtn.addEventListener("click", showCover);
+    })();
+
     function $(id) { return document.getElementById(id); }
 
     function postJson(url, body) {

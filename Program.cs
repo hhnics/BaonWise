@@ -83,12 +83,9 @@ builder.Services.AddAntiforgery(options => options.HeaderName = "RequestVerifica
 // ---- Dependency injection: program against interfaces ----
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("Email"));
 builder.Services.Configure<GoogleAuthSettings>(builder.Configuration.GetSection("Authentication:Google"));
-builder.Services.Configure<TwilioSettings>(builder.Configuration.GetSection("Twilio"));
 builder.Services.Configure<WebPushSettings>(builder.Configuration.GetSection("WebPush"));
 builder.Services.Configure<ReminderSettings>(builder.Configuration.GetSection("Reminders"));
-builder.Services.AddHttpClient("twilio");
 builder.Services.AddSingleton<IEmailSender, GmailEmailSender>();
-builder.Services.AddSingleton<ISmsSender, TwilioSmsSender>();
 builder.Services.AddSingleton<IWebPushSender, WebPushSender>();
 builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 builder.Services.AddScoped<INotificationDispatcher, NotificationDispatcher>();

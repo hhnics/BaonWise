@@ -19,7 +19,7 @@ Final 6-sprint plan for **BaonWise**, the personal budgeting tracker built for s
 | 3 | Daily guidance, budget status, and in-app alerts with a dedup key |
 | 4 | Weekly, monthly, and annual totals on Analytics |
 | 5 | Planned savings percent (0–80) and the Home math explanations |
-| 6 | Gmail reset link, Continue with Google, daily reminder, Twilio SMS, and browser push |
+| 6 | Gmail reset link, Continue with Google, daily reminder, and browser push |
 
 Migrations, in order: `InitialCreate`, `EnforceFinanceChecks`, `PasswordResetEmail`, `NotificationDeliveryAndPush`, `YearlyBudgetLimit`, `SavingsDefaultZero`.
 
@@ -27,7 +27,7 @@ Tables: `Users`, `Transactions`, `BudgetNotifications`, `PushSubscriptions`.
 
 NUnit covers auth, transaction create/update/delete, and the guidance rules. Tests use SQLite in memory. The app database stays on SQL Server.
 
-**Left outside the app on purpose:** `appsettings.json` is not committed. SMS sends only after a paid Twilio account is configured. A localhost reset link opens only on this computer. Category budgets and named savings goals on Budgets & Goals stay in the browser. The monthly limit and the savings percent are stored on the user.
+**Left outside the app on purpose:** `appsettings.json` is not committed. SMS is not part of the app. A localhost reset link opens only on this computer. Category budgets and named savings goals on Budgets & Goals stay in the browser. The monthly limit and the savings percent are stored on the user.
 
 ---
 
@@ -58,7 +58,7 @@ Sprints/
 ├── Sprint 3/    # Daily guidance, budget status, in-app spending alerts
 ├── Sprint 4/    # Weekly, monthly, and annual spending summaries
 ├── Sprint 5/    # Planned savings and rule-based financial advice
-└── Sprint 6/    # Daily reminders, Gmail reset, Google sign-in, SMS and browser push, QA
+└── Sprint 6/    # Daily reminders, Gmail reset, Google sign-in, browser push, QA
 ```
 
 ### Feature-to-Sprint Map
@@ -73,7 +73,7 @@ Sprints/
 | Weekly, monthly, and annual spending summary | 4 |
 | Planned savings (a percent held back from the weekly allowance, not a bank deposit) | 5 |
 | Financial advice | 5 |
-| Password reset email, Continue with Google, SMS, browser push, and the daily reminder | 6 |
+| Password reset email, Continue with Google, browser push, and the daily reminder | 6 |
 
 ---
 

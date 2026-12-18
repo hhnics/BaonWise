@@ -19,7 +19,7 @@ The site was started on `http://localhost:5166` (port 5155 was already taken).
 - Google sign-in button was absent because no Google client id is configured.
 - An anonymous request to Transactions was redirected (the auth cookie is required).
 
-SMS, Gmail delivery, Google's token exchange, and a real browser push were not sent. Those paths are implemented and stay idle until the credentials in the README are set. Skipped deliveries are stored as `Skipped`, not marked sent.
+Gmail delivery, Google's token exchange, and a real browser push were not sent. Those paths stay idle until the credentials in the README are set. Skipped deliveries are stored as `Skipped`, not marked sent. SMS is not part of the app.
 
 ## Feature status
 
@@ -32,7 +32,7 @@ SMS, Gmail delivery, Google's token exchange, and a real browser push were not s
 | Budget math, guaranteed savings, daily guidance, weekly/monthly/annual summaries | Completed on the server from the signed-in user's rows. Formula tests passed. Planned savings is not a bank deposit. |
 | In-app alerts | Completed. Stored in `BudgetNotifications`, shown from server data, mark-read and delete post back to the server. A background worker scans users without waiting for the dashboard. |
 | Daily reminders | Implemented in `DailyReminderWorker`. Default 08:00 Asia/Manila, two-hour window, one row per day. Not watched across a clock boundary in this check. |
-| SMS | Implemented with Twilio. Without Account SID, token, and From number the row is stored as skipped. No SMS was sent. |
+| SMS | Removed. Alerts stay in the app and can use browser push. |
 | Browser push | Implemented (service worker, VAPID, subscription table). Without VAPID keys the server reports that push is not configured. No push was delivered. |
 | SQL Server, EF Core migrations, server-side database | Completed for LocalDB. Production uses `ConnectionStrings__DefaultConnection` so the database stays on the host you choose. Users do not install SQL Server. |
 
