@@ -125,7 +125,8 @@
                         </select>
                     </div>
 
-                    <button type="button" class="bw-icon-circle-btn" id="themeToggleBtn"
+                    <div class="bw-topbar-tools">
+                        <button type="button" class="bw-icon-circle-btn" id="themeToggleBtn"
                             aria-label="Toggle light or dark mode" title="Toggle theme">
                         <span class="bw-theme-icon-sun">
                             @await Html.PartialAsync("_Icon", "sun")
@@ -209,6 +210,7 @@
                                 </button>
                             </form>
                         </div>
+                    </div>
                     </div>
                 </div>
             </header>

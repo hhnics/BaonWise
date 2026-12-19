@@ -22,6 +22,9 @@ public class AuthServiceTests
         var duplicate = await auth.RegisterAsync(second);
 
         Assert.That(created.Succeeded, Is.True);
+        Assert.That(created.Value!.WeeklyAllowance, Is.EqualTo(0m));
+        Assert.That(created.Value.MonthlyBudgetLimit, Is.EqualTo(0m));
+        Assert.That(created.Value.SchoolDays, Is.Empty);
         Assert.That(duplicate.Succeeded, Is.False);
         Assert.That(duplicate.Errors["email"], Does.Contain("already exists"));
     }

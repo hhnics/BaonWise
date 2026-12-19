@@ -13,11 +13,6 @@
         <div>
             <h1 class="bw-welcome-title">Budget Plan</h1>
             <p class="bw-welcome-subtitle">Set a weekly, monthly, or yearly budget and follow spending for that period.</p>
-            <div class="bw-week-nav" id="wbPeriodSwitch" role="tablist" aria-label="Budget period">
-                <button type="button" class="bw-btn bw-btn-primary bw-btn-sm" data-period="weekly" aria-pressed="true">Weekly</button>
-                <button type="button" class="bw-btn bw-btn-secondary bw-btn-sm" data-period="monthly" aria-pressed="false">Monthly</button>
-                <button type="button" class="bw-btn bw-btn-secondary bw-btn-sm" data-period="yearly" aria-pressed="false">Yearly</button>
-            </div>
         </div>
         <div class="bw-welcome-actions">
             <button type="button" class="bw-btn bw-btn-primary" id="openAddTxModalBtn">
@@ -25,6 +20,12 @@
                 <span>Add Transaction</span>
             </button>
         </div>
+    </div>
+
+    <div class="bw-week-nav bw-period-switch" id="wbPeriodSwitch" role="tablist" aria-label="Budget period">
+        <button type="button" class="bw-btn bw-btn-primary bw-btn-sm" data-period="weekly" aria-pressed="true">Weekly</button>
+        <button type="button" class="bw-btn bw-btn-secondary bw-btn-sm" data-period="monthly" aria-pressed="false">Monthly</button>
+        <button type="button" class="bw-btn bw-btn-secondary bw-btn-sm" data-period="yearly" aria-pressed="false">Yearly</button>
     </div>
 
     <!-- Weekly KPI Summary -->
@@ -128,7 +129,7 @@
 
     <!-- Monday-to-Sunday Calendar -->
     <article class="bw-card">
-        <div class="bw-card-head">
+        <div class="bw-card-head bw-calendar-head">
             <div>
                 <h2 class="bw-card-title" id="wbCalendarRangeTitle">This Week</h2>
                 <p class="bw-muted-sm" id="wbCalendarNote">Toggle school days directly on the calendar to recalculate your daily baon allocation.</p>

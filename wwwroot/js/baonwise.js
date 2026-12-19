@@ -323,10 +323,10 @@
                 autoRenew: true,
                 carryUnused: false
             },
-            weeklyAllowance: Number(serverData?.weeklyAllowance ?? 2500),
-            monthlyLimit: Number(serverData?.monthlyBudgetLimit?.limitAmount ?? 10000),
+            weeklyAllowance: Number(serverData?.weeklyAllowance ?? 0),
+            monthlyLimit: Number(serverData?.monthlyBudgetLimit?.limitAmount ?? 0),
             yearlyBudget: Number(serverData?.yearlyBudgetLimit ?? 0),
-            schoolDays: Array.isArray(serverData?.schoolDays) ? serverData.schoolDays : [1, 2, 3, 4, 5],
+            schoolDays: Array.isArray(serverData?.schoolDays) ? serverData.schoolDays : [],
             currencyCode: localStorage.getItem("baonwise_currency") || "PHP",
             themePreference: localStorage.getItem("baonwise_theme_pref") || "light",
             preferences: {
@@ -2494,10 +2494,18 @@
         renderPageCharts();
     }
 
+    function syncStickyOffset() {
+        const topbar = document.querySelector(".bw-topbar");
+        if (!topbar) return;
+        document.documentElement.style.setProperty("--bw-sticky-top", `${Math.ceil(topbar.getBoundingClientRect().height)}px`);
+    }
+
     function boot() {
         loadState();
         applySignedInAccount();
         applyTheme(localStorage.getItem("baonwise_theme_pref") || app.state?.themePreference || "light");
+        syncStickyOffset();
+        window.addEventListener("resize", syncStickyOffset);
         syncProfileChrome();
         initPasswordToggles();
         initWeeklyBudgetEvents();

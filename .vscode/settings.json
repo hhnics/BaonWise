@@ -17,5 +17,7 @@
         "BaonWise.sln": "BaonWise.csproj, global.json",
         "appsettings.Example.json": "appsettings.json, appsettings.Development.json",
         "README.md": ".gitignore"
-    }
+    },
+    "appService.preDeployTask": "publish-release",
+    "appService.deploySubpath": "bin/Release/net10.0/publish"
 }

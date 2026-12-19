@@ -1,3 +1,11 @@
+self.addEventListener("install", function (event) {
+    self.skipWaiting();
+});
+
+self.addEventListener("activate", function (event) {
+    event.waitUntil(self.clients.claim());
+});
+
 self.addEventListener("push", function (event) {
     var payload = { title: "BaonWise", body: "You have a new budget alert." };
     if (event.data) {

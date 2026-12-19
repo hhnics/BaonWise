@@ -43,10 +43,10 @@ public class User : BaseEntity
     public string IncomeSource { get; private set; } = "Allowance";
     public string IncomeFrequency { get; private set; } = "weekly";
     public string CurrencyCode { get; private set; } = "PHP";
-    public decimal WeeklyAllowance { get; private set; } = 1500m;
-    public decimal MonthlyBudgetLimit { get; private set; } = 6000m;
+    public decimal WeeklyAllowance { get; private set; }
+    public decimal MonthlyBudgetLimit { get; private set; }
     public decimal YearlyBudgetLimit { get; private set; }
-    public string SchoolDaysCsv { get; private set; } = "1,2,3,4,5";
+    public string SchoolDaysCsv { get; private set; } = string.Empty;
     public decimal GuaranteedSavingsPercent { get; private set; }
     public bool DailyReminderEnabled { get; private set; } = true;
     public bool SmsAlertsEnabled { get; private set; }

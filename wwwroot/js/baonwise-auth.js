@@ -134,6 +134,8 @@
                     clearAccountCache();
                     if (data.csrfToken) token = data.csrfToken;
                     regForm.hidden = true;
+                    var googleOption = $("registerGoogleOption");
+                    if (googleOption) googleOption.hidden = true;
                     if (onboardForm) {
                         onboardForm.hidden = false;
                         var nameInput = $("onboardPreferredName");
@@ -199,6 +201,23 @@
                 .call(document.querySelectorAll("#onboardSchoolDays input[type=checkbox]:checked"))
                 .map(function (c) { return parseInt(c.value, 10); });
             function val(id) { var el = $(id); return el ? el.value : ""; }
+            var weekly = parseFloat(val("onboardWeeklyAllowance"));
+            var monthly = parseFloat(val("onboardMonthlyLimit"));
+            if (!(weekly > 0)) {
+                showErrors(onboardMap, { errors: { weeklyAllowance: "Enter your weekly allowance." } }, "onboardWeeklyError");
+                setBusy(onboardForm, false);
+                return;
+            }
+            if (!(monthly >= 0) || val("onboardMonthlyLimit") === "") {
+                showErrors(onboardMap, { errors: { monthlyBudgetLimit: "Enter your monthly spending limit." } }, "onboardMonthlyError");
+                setBusy(onboardForm, false);
+                return;
+            }
+            if (days.length === 0) {
+                showErrors(onboardMap, { message: "Choose at least one school day." }, "onboardMonthlyError");
+                setBusy(onboardForm, false);
+                return;
+            }
 
             postJson("/Auth/UpdateProfile", {
                 preferredName: val("onboardPreferredName"),

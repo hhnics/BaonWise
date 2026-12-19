@@ -358,6 +358,13 @@ a {
     gap: 0.75rem;
 }
 
+.bw-topbar-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+}
+
 .bw-select-pill {
     padding: 0.48rem 0.85rem;
     border-radius: var(--bw-radius-pill);
@@ -2304,7 +2311,56 @@ body.bw-force-dark .bw-notif-pop.is-danger .bw-notif-pop-close {
 }
 
 #wbPeriodSwitch {
-    margin-top: 0.85rem;
+    margin-top: 0;
+}
+
+.bw-period-switch {
+    position: sticky;
+    top: var(--bw-sticky-top, 4.75rem);
+    z-index: 20;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.45rem 0.5rem;
+    border: 1px solid var(--bw-border);
+    border-radius: var(--bw-radius-pill);
+    background: var(--bw-bg-topbar);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--bw-shadow-sm);
+}
+
+.bw-calendar-head > div:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+#wbCalendarRangeTitle {
+    white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+    .bw-period-switch {
+        width: 100%;
+        justify-content: stretch;
+    }
+
+    .bw-period-switch .bw-btn {
+        flex: 1 1 0;
+    }
+
+    .bw-calendar-head {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+    }
+
+    .bw-calendar-head .bw-week-nav {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .bw-calendar-head .bw-week-nav .bw-btn {
+        flex: 1 1 0;
+    }
 }
 
 #wbSchoolDaysBlock[hidden] {
@@ -4419,6 +4475,19 @@ body.bw-force-dark .bw-notif-pop.is-danger .bw-notif-pop-close {
     background: var(--bw-border);
 }
 
+.bw-register-google {
+    margin-top: 0.15rem;
+}
+
+.bw-register-google .bw-login-or {
+    max-width: none;
+}
+
+.bw-register-google .bw-login-google-btn {
+    max-width: none;
+    margin-top: 0.85rem;
+}
+
 .bw-remember-centered {
     display: flex;
     align-items: center;
@@ -4959,7 +5028,7 @@ button[class*="workspace"] {
     }
 
     .bw-app-shell {
-        overflow-x: hidden;
+        overflow-x: clip;
     }
 
     .bw-topbar {
@@ -5011,7 +5080,7 @@ button[class*="workspace"] {
     }
 
     .bw-topbar-right {
-        justify-content: flex-start;
+        justify-content: space-between;
     }
 
     .bw-week-grid {
@@ -5357,5 +5426,58 @@ button[class*="workspace"] {
     .bw-auth-card {
         width: 480px;
         max-width: 480px;
+    }
+}
+
+/* Laptop keeps its current top bar. Phone, tablet, and desktop pin theme, notifications, and profile to the right. */
+.bw-topbar-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+@media (max-width: 1199px), (min-width: 1600px) {
+    .bw-topbar-right > .bw-topbar-tools {
+        margin-left: auto !important;
+    }
+}
+
+@media (max-width: 767px) {
+    .bw-topbar-right {
+        display: flex !important;
+        width: 100% !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 8px !important;
+    }
+
+    .bw-topbar-right > .bw-topbar-tools {
+        margin-left: auto !important;
+        flex: 0 0 auto !important;
+    }
+
+    .bw-profile-chevron {
+        display: none !important;
+    }
+
+    .bw-profile-role {
+        display: none !important;
+    }
+
+    .bw-profile-pill {
+        padding-right: 0.45rem !important;
+    }
+
+    #notificationDropdownWrap,
+    #accountDropdownWrap {
+        position: static;
+    }
+
+    .bw-notif-panel,
+    .bw-account-panel {
+        left: 0.75rem;
+        right: 0.75rem;
+        width: auto;
+        max-width: none;
     }
 }
