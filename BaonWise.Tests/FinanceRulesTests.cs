@@ -167,6 +167,25 @@ public class FinanceRulesTests
     }
 
     [Test]
+    public void Dashboard_AddsThisWeeksIncomeToTheWeeklyAllowance()
+    {
+        var user = new User("ana@student.edu", "hash", "Ana", "Cruz");
+        user.UpdateBudget(1000m, 4000m, 0m, new[] { 1, 2, 3, 4, 5 });
+        var income = Transaction.Create(TransactionType.Income, user.Id, "Extra baon", 250m, "Allowance", DateTime.Today, null);
+
+        var dashboard = DashboardBuilder.Build(user, new[] { income });
+
+        Assert.That(dashboard.WeeklyAllowance, Is.EqualTo(1000m));
+        Assert.That(dashboard.WeeklyIncome, Is.EqualTo(250m));
+        Assert.That(dashboard.WeeklyRemainingBalance, Is.EqualTo(1250m));
+
+        user.SetGuaranteedSavingsPercent(10m);
+        var withSavings = DashboardBuilder.Build(user, new[] { income });
+        Assert.That(withSavings.GuaranteedSavings.ReservedAmount, Is.EqualTo(125m));
+        Assert.That(withSavings.WeeklyRemainingBalance, Is.EqualTo(1125m));
+    }
+
+    [Test]
     public void Create_ZeroAmount_Throws()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() =>

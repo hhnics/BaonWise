@@ -1208,7 +1208,14 @@
                 } else {
                     var allowanceEl = document.getElementById("setWeeklyAllowance");
                     var allowance = parseFloat(allowanceEl ? allowanceEl.value : "0") || 0;
-                    percent = allowance > 0 ? Math.min(80, (raw / allowance) * 100) : 0;
+                    var weeklyIncome = 0;
+                    try {
+                        var stateEl = document.getElementById("baonwiseInitialState");
+                        var finance = stateEl ? JSON.parse(stateEl.textContent) : null;
+                        weeklyIncome = Number(finance && finance.weeklyIncome) || 0;
+                    } catch (err) { weeklyIncome = 0; }
+                    var weeklyBudget = allowance + weeklyIncome;
+                    percent = weeklyBudget > 0 ? Math.min(80, (raw / weeklyBudget) * 100) : 0;
                 }
             }
             fetch("/Home/SaveGuaranteedSavings", {

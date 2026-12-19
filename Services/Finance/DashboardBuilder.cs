@@ -57,14 +57,15 @@ public static class DashboardBuilder
             .Where(t => t.Type == "expense" && t.Date.Date == today)
             .Sum(t => t.Amount);
 
-        var reserved = GuaranteedSavingsCalculator.Reserve(user.WeeklyAllowance, user.GuaranteedSavingsPercent);
+        var weeklyBudget = user.WeeklyAllowance + weeklyIncome;
+        var reserved = GuaranteedSavingsCalculator.Reserve(weeklyBudget, user.GuaranteedSavingsPercent);
         var guidance = FinanceGuidanceCalculator.CalculateDailyGuidance(
-            user.WeeklyAllowance, weeklyExpenses, spentToday, reserved, remainingSchoolDays, schoolDays.Count,
+            weeklyBudget, weeklyExpenses, spentToday, reserved, remainingSchoolDays, schoolDays.Count,
             schoolDays.Contains((int)today.DayOfWeek), user.AccountType, user.IncomeFrequency);
 
         var advice = FinanceGuidanceCalculator.GenerateRuleBasedAdvice(
             user.FirstName, user.AccountType, user.IncomeFrequency, monthlyExpenses, user.MonthlyBudgetLimit,
-            user.WeeklyAllowance - reserved - weeklyExpenses, remainingSchoolDays, items);
+            weeklyBudget - reserved - weeklyExpenses, remainingSchoolDays, items);
 
         var summaries = new List<PeriodSpendingSummaryViewModel>
         {
@@ -143,6 +144,7 @@ public static class DashboardBuilder
                 Symbol = CategoryIcons.SymbolFor(user.CurrencyCode)
             },
             WeeklyAllowance = user.WeeklyAllowance,
+            WeeklyIncome = weeklyIncome,
             YearlyBudgetLimit = user.YearlyBudgetLimit,
             WeeklySpent = weeklyExpenses,
             DaysLeftInWeek = remainingSchoolDays,
@@ -175,7 +177,7 @@ public static class DashboardBuilder
             {
                 Percent = user.GuaranteedSavingsPercent,
                 ReservedAmount = reserved,
-                SpendableAllowance = Math.Max(0m, user.WeeklyAllowance - reserved)
+                SpendableAllowance = Math.Max(0m, weeklyBudget - reserved)
             },
             DailyAdvice = advice,
             Notifications = (notifications ?? Array.Empty<BudgetNotification>())

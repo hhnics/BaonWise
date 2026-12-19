@@ -9,9 +9,10 @@ public class DashboardViewModel
 
     // Row 1: Financial KPI cards
     public decimal WeeklyAllowance { get; set; }
+    public decimal WeeklyIncome { get; set; }
     public decimal YearlyBudgetLimit { get; set; }
     public decimal WeeklySpent { get; set; }
-    public decimal WeeklyRemainingBalance => WeeklyAllowance - WeeklySpent - (GuaranteedSavings?.ReservedAmount ?? 0m);
+    public decimal WeeklyRemainingBalance => WeeklyAllowance + WeeklyIncome - WeeklySpent - (GuaranteedSavings?.ReservedAmount ?? 0m);
     public int DaysLeftInWeek { get; set; }
     public List<int> SchoolDays { get; set; } = new() { 1, 2, 3, 4, 5 };
     public decimal MonthlyIncome { get; set; }

@@ -12,6 +12,7 @@
         .ToList();
     var todayExpenseRows = todayTransactions.Where(tx => tx.Type != "income").ToList();
     var todayExpenses = todayExpenseRows.Sum(tx => tx.Amount);
+    var weeklyAllowanceWithIncome = Model.WeeklyAllowance + Model.WeeklyIncome;
     var todayLimit = Model.SpendingGuidance.SafeDailyLimit;
     var todaySpent = Model.SpendingGuidance.SpentToday;
     var todayHasLimit = todayLimit > 0;
@@ -62,11 +63,11 @@
                     @await Html.PartialAsync("_Icon", "wallet")
                 </span>
             </div>
-            <div class="bw-kpi-value js-money" data-php="@Model.WeeklyAllowance" id="kpiWeeklyAllowance">
-                @Model.Currency.Symbol@Model.WeeklyAllowance.ToString("N2")
+            <div class="bw-kpi-value js-money" data-php="@weeklyAllowanceWithIncome" id="kpiWeeklyAllowance">
+                @Model.Currency.Symbol@weeklyAllowanceWithIncome.ToString("N2")
             </div>
             <div class="bw-kpi-foot">
-                <span class="bw-pill bw-pill-dusty" id="kpiBudgetPeriodPill">Active Weekly Budget</span>
+                <span class="bw-pill bw-pill-dusty" id="kpiBudgetPeriodPill">@(Model.WeeklyIncome > 0 ? $"Includes {Model.Currency.Symbol}{Model.WeeklyIncome.ToString("N2")} income this week" : "Active Weekly Budget")</span>
             </div>
         </article>
 
@@ -83,10 +84,14 @@
                 @Model.Currency.Symbol@Model.WeeklyRemainingBalance.ToString("N2")
             </div>
             <div class="bw-kpi-math" id="kpiRemainingMath" hidden>
-                <p class="bw-kpi-math-lead">Subtract planned savings and this week's expenses from the allowance.</p>
+                <p class="bw-kpi-math-lead">Add this week's income to the allowance, then subtract planned savings and this week's expenses.</p>
                 <div class="bw-kpi-math-row">
                     <strong id="kpiRemainingMathAllowance">@Model.Currency.Symbol@Model.WeeklyAllowance.ToString("N2")</strong>
                     <span>weekly allowance</span>
+                </div>
+                <div class="bw-kpi-math-row">
+                    <strong id="kpiRemainingMathIncome">+ @Model.Currency.Symbol@Model.WeeklyIncome.ToString("N2")</strong>
+                    <span>income this week</span>
                 </div>
                 <div class="bw-kpi-math-row">
                     <strong id="kpiRemainingMathSavings">− @Model.Currency.Symbol@Model.GuaranteedSavings.ReservedAmount.ToString("N2")</strong>
@@ -175,6 +180,7 @@
                 <span class="bw-muted-sm" id="kpiExpenseCount">@todayExpenseRows.Count expense log(s) today</span>
             </div>
         </article>
+
         </div>
 
         <!-- Row 2: Today's Spending Guidance & Monthly Budget Progress -->
@@ -265,7 +271,7 @@
             <div class="bw-card-head">
                 <div>
                     <h2 class="bw-card-title">Today's Transactions</h2>
-                    <p class="bw-muted-sm">Allowance and expenses logged today</p>
+                    <p class="bw-muted-sm">Income and expenses logged today</p>
                 </div>
                 <a asp-controller="Home" asp-action="Transactions" class="bw-btn bw-btn-secondary"
                    id="viewAllTransactionsBtn">

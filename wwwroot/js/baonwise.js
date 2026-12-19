@@ -574,7 +574,8 @@
         const weeklyIncome = weekIncomeTxs.reduce((sum, t) => sum + Number(t.amount), 0);
         const weeklySpent = weekExpenses.reduce((sum, t) => sum + t.amount, 0);
         const spentToday = weekExpenses.filter((t) => txIso(t) === todayIso).reduce((sum, t) => sum + t.amount, 0);
-        const weeklyAllowance = Number(app.state?.weeklyAllowance || 0);
+        const baseWeeklyAllowance = Number(app.state?.weeklyAllowance || 0);
+        const weeklyAllowance = baseWeeklyAllowance + weeklyIncome;
         const plannedSavings = computePlannedSavings(weeklyAllowance);
         const spendableBudget = Math.max(0, weeklyAllowance - plannedSavings);
         const weeklyRemaining = spendableBudget - weeklySpent;
@@ -652,7 +653,7 @@
         }
 
         return {
-            start, end, days, weeklyAllowance, plannedSavings, spendableBudget,
+            start, end, days, weeklyAllowance, baseWeeklyAllowance, plannedSavings, spendableBudget,
             weeklyIncome, weeklyIncomeCount: weekIncomeTxs.length,
             weeklySpent, weeklyRemaining, spentToday, remainingToday,
             remainingSchoolDays: remainingApplicableDays, dailyAllowance,
@@ -739,8 +740,7 @@
         const weekly = computeWeeklyMetrics(0);
         const existingMap = new Map((app.state.notifications || []).map((n) => [n.key, n]));
         const nowTime = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-        const hideAmt = Boolean(prefs.hideAmounts);
-        const amtText = (val) => hideAmt ? "•••" : formatMoney(val, false, false);
+        const amtText = (val) => formatMoney(val, false, false);
 
         const candidates = [];
         const ymKey = `${new Date().getFullYear()}-${new Date().getMonth() + 1}`;
@@ -1067,8 +1067,12 @@
         setTxt("kpiBudgetPeriodPill", `Active ${app.state.budgetConfig.period} budget`.replace(/^\w/, (c) => c.toUpperCase()));
         setTxt("kpiWeeklyAllowance", formatMoney(weekly.weeklyAllowance));
         setTxt("kpiWeeklyRemaining", formatMoney(weekly.weeklyRemaining));
-        setTxt("kpiRemainingMathAllowance", formatMoney(weekly.weeklyAllowance));
+        setTxt("kpiRemainingMathAllowance", formatMoney(weekly.baseWeeklyAllowance));
+        setTxt("kpiRemainingMathIncome", `+ ${formatMoney(weekly.weeklyIncome)}`);
         setTxt("kpiRemainingMathSavings", `− ${formatMoney(weekly.plannedSavings)}`);
+        setTxt("kpiBudgetPeriodPill", weekly.weeklyIncome > 0
+            ? `Includes ${formatMoney(weekly.weeklyIncome)} income this week`
+            : "Active Weekly Budget");
         setTxt("kpiRemainingMathSpent", `− ${formatMoney(weekly.weeklySpent)}`);
         setTxt("kpiRemainingMathTotal", `= ${formatMoney(weekly.weeklyRemaining)}`);
         setTxt("kpiDaysLeftText", `${weekly.remainingSchoolDays} ${daysLeftWord} left this week`);
@@ -1381,7 +1385,7 @@
             setTxt("wbSpentTodayVal", formatMoney(m.spentToday));
             setTxt("wbSelectedDaysCount", `${(app.state.schoolDays || []).length} day(s)`);
             const allowInput = document.getElementById("wbAllowanceInput");
-            if (allowInput && document.activeElement !== allowInput) allowInput.value = m.weeklyAllowance;
+            if (allowInput && document.activeElement !== allowInput) allowInput.value = m.baseWeeklyAllowance;
             document.querySelectorAll("#wbSchoolDaysChips input").forEach((cb) => {
                 cb.checked = (app.state.schoolDays || []).includes(Number(cb.value));
             });
@@ -1985,20 +1989,19 @@
             e.preventDefault();
             const mode = document.getElementById("sspModeSelect")?.value || "percentage";
             const val = parseFloat(document.getElementById("sspValueInput")?.value || "0");
-            if (Number.isNaN(val) || val < 0 || (mode === "percentage" && val > 100)) {
-                showToast("Enter a valid savings allocation (0–100% or positive amount).", "danger");
+            if (Number.isNaN(val) || val < 0 || (mode === "percentage" && val > 80)) {
+                showToast("Enter a savings percentage from 0 to 80, or a positive fixed amount.", "danger");
                 return;
             }
             app.state.savingsPlan.mode = mode;
             app.state.savingsPlan.value = val;
             saveState();
             const token = document.querySelector('#addTransactionForm input[name="__RequestVerificationToken"]')?.value || "";
+            const weeklyBudget = Number(computeWeeklyMetrics(0).weeklyAllowance) || 0;
             let percent = mode === "percentage" ? val : 0;
             if (mode !== "percentage") {
-                const allowance = Number(app.state.weeklyAllowance) || 0;
-                percent = allowance > 0 ? Math.min(80, (val / allowance) * 100) : 0;
+                percent = weeklyBudget > 0 ? Math.min(80, (val / weeklyBudget) * 100) : 0;
             }
-            if (percent > 80) percent = 80;
             if (token) {
                 fetch("/Home/SaveGuaranteedSavings", {
                     method: "POST",
@@ -2008,11 +2011,8 @@
                 }).catch(() => { /* the on-screen plan still updated */ });
             }
             renderBudgetsGoalsPage();
-            const allowance = Number(app.state.weeklyAllowance) || 0;
-            const reservedNow = mode === "percentage"
-                ? allowance * (Math.min(100, val) / 100)
-                : Math.min(allowance, val);
-            showToast(`Planned savings updated. ${formatMoney(reservedNow, false, false)} is set aside from the ${formatMoney(allowance, false, false)} weekly allowance.`, "success");
+            const reservedNow = computePlannedSavings(weeklyBudget);
+            showToast(`Planned savings updated. ${formatMoney(reservedNow, false, false)} is set aside from the ${formatMoney(weeklyBudget, false, false)} weekly budget.`, "success");
         });
         document.getElementById("sspPauseToggleBtn")?.addEventListener("click", () => {
             if (!app.state.savingsPlan.enabled) { app.state.savingsPlan.enabled = true; app.state.savingsPlan.paused = false; }

@@ -57,7 +57,7 @@ public class BudgetMonitor : IBudgetMonitor
             MonthlySpent = draft.MonthlyExpenses,
             MonthlyLimit = user.MonthlyBudgetLimit,
             GuaranteedSavings = draft.GuaranteedSavings.ReservedAmount,
-            WeeklyAllowance = user.WeeklyAllowance,
+            WeeklyAllowance = draft.WeeklyAllowance + draft.WeeklyIncome,
             WeeklySpent = draft.WeeklySpent,
             WeekKey = weekStart.ToString("yyyy-MM-dd"),
             IncludeDailyReminder = IsReminderWindow(user, DateTime.UtcNow),
