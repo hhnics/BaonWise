@@ -57,7 +57,7 @@
     <div class="bw-grid-kpi">
         <article class="bw-card bw-kpi-card bw-kpi-card--featured">
             <div class="bw-kpi-head">
-                <span class="bw-kpi-label">Weekly Allowance</span>
+                <a class="bw-kpi-label bw-kpi-label-link" asp-controller="Home" asp-action="WeeklyBudget" asp-fragment="wbAllowanceInput">Weekly Allowance</a>
                 <span class="bw-kpi-icon-box is-featured">
                     @await Html.PartialAsync("_Icon", "wallet")
                 </span>

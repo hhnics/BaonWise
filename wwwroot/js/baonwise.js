@@ -1593,7 +1593,35 @@
         renderWeeklyBudgetPage();
     }
 
+    function focusWeeklyAllowanceEditor(forceWeekly) {
+        const input = document.getElementById("wbAllowanceInput");
+        if (!input || !app.state) return;
+        if (forceWeekly && planView() !== "weekly") {
+            app.state.budgetConfig = app.state.budgetConfig || {};
+            app.state.budgetConfig.planView = "weekly";
+            saveState();
+            renderWeeklyBudgetPage();
+        }
+        const view = planView();
+        if (view === "monthly") input.value = app.state.monthlyLimit ?? "";
+        else if (view === "yearly") input.value = app.state.yearlyBudget ?? "";
+        else input.value = app.state.weeklyAllowance ?? "";
+        const card = input.closest(".bw-card") || input;
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        input.focus();
+        input.select();
+        input.classList.add("is-edit-target");
+        window.setTimeout(() => input.classList.remove("is-edit-target"), 1800);
+    }
+
     function initWeeklyBudgetEvents() {
+        document.getElementById("wbAllowanceKpiLabel")?.addEventListener("click", (e) => {
+            e.preventDefault();
+            focusWeeklyAllowanceEditor(planView() === "weekly");
+        });
+        if (window.location.hash === "#wbAllowanceInput") {
+            window.setTimeout(() => focusWeeklyAllowanceEditor(true), 60);
+        }
         document.getElementById("wbPeriodSwitch")?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-period]");
             if (!btn || !app.state) return;

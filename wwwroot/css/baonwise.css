@@ -638,6 +638,23 @@ a {
     color: var(--bw-text-muted);
 }
 
+a.bw-kpi-label-link {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+a.bw-kpi-label-link:hover,
+a.bw-kpi-label-link:focus-visible {
+    text-decoration-thickness: 2px;
+}
+
+#wbAllowanceInput.is-edit-target {
+    outline: 3px solid var(--bw-dusty, #E3A593);
+    outline-offset: 2px;
+}
+
 .bw-kpi-icon-box {
     width: 36px;
     height: 36px;

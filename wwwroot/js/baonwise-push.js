@@ -3,6 +3,7 @@
     "use strict";
 
     var subscribed = false;
+    var braveBrowser = false;
 
     function token() {
         var meta = document.querySelector('meta[name="csrf-token"]');
@@ -25,6 +26,50 @@
         if (!pill) return;
         pill.textContent = text;
         pill.title = text;
+    }
+
+    function setHelp(text) {
+        var help = document.getElementById("pushPermissionHelp");
+        if (!help) return;
+        help.hidden = !text;
+        help.textContent = text || "";
+    }
+
+    function detectBrave() {
+        if (!navigator.brave || typeof navigator.brave.isBrave !== "function") {
+            return Promise.resolve(false);
+        }
+        return navigator.brave.isBrave().then(function (value) {
+            braveBrowser = !!value;
+            return braveBrowser;
+        }).catch(function () {
+            return false;
+        });
+    }
+
+    function pushServiceBlocked(err) {
+        var message = (err && err.message) ? String(err.message) : "";
+        return /push service/i.test(message);
+    }
+
+    function explainPushFailure(err) {
+        if (pushServiceBlocked(err) && braveBrowser) {
+            return {
+                pill: "Brave push is off",
+                help: "Brave blocks browser push until Google services for push messaging is on. Open brave://settings/privacy, turn on Use Google services for push messaging, relaunch Brave, then request permission again."
+            };
+        }
+        if (pushServiceBlocked(err)) {
+            return {
+                pill: "Push service blocked",
+                help: "This browser could not reach its push service. Check the network or VPN, then try again in Chrome or Edge."
+            };
+        }
+        var message = (err && err.message) ? err.message : "Failed";
+        return {
+            pill: message.length > 48 ? message.slice(0, 48) : message,
+            help: ""
+        };
     }
 
     function pushSupported() {
@@ -116,12 +161,15 @@
             ? Notification.requestPermission()
             : Promise.resolve(Notification.permission);
 
-        return permissionPromise.then(function (permission) {
+        return Promise.all([detectBrave(), permissionPromise]).then(function (results) {
+            var permission = results[1];
             if (permission !== "granted") {
                 subscribed = false;
+                setHelp("");
                 setPill(permission === "denied" ? "Blocked" : "Off");
                 return;
             }
+            setHelp("");
             setPill("Connecting...");
             return readyWorker()
                 .then(function (registration) {
@@ -138,24 +186,29 @@
                 .then(saveSubscription)
                 .then(function () {
                     subscribed = true;
+                    setHelp("");
                     setPill("On");
                     saveAlertPrefs();
                 });
         }).catch(function (err) {
             subscribed = false;
-            var message = (err && err.message) ? err.message : "Failed";
-            setPill(message.length > 48 ? message.slice(0, 48) : message);
+            var explained = explainPushFailure(err);
+            setPill(explained.pill);
+            setHelp(explained.help);
         });
     }
 
     function boot() {
         if (pushSupported()) {
             readyWorker().catch(function () { /* push stays off until the worker registers */ });
-            if (Notification.permission === "granted") {
-                subscribe(false);
-            } else {
-                setPill(Notification.permission === "denied" ? "Blocked" : "Off");
-            }
+            detectBrave().then(function () {
+                if (Notification.permission === "granted") {
+                    subscribe(false);
+                } else {
+                    setHelp("");
+                    setPill(Notification.permission === "denied" ? "Blocked" : "Off");
+                }
+            });
         } else {
             setPill("Unsupported");
         }
